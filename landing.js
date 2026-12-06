@@ -1299,7 +1299,7 @@ async function startHandTracking(session) {
     const message = error.name === "NotAllowedError"
       ? "Camera permission is required. Allow access, then refresh the page."
       : error.message === "Camera access requires HTTPS or localhost."
-        ? "Camera access requires HTTPS or localhost."
+        ? "Camera access requires HTTPS or localhost. Run start-local-server.bat or open this site over HTTPS."
         : error.name === "NotFoundError"
           ? "No camera was found."
           : "Could not start the camera or hand-tracking model. Check the camera and internet connection.";

@@ -14,6 +14,7 @@ body {
 }
 
 body {
+  --eye-cursor: url("eye-cursor.png?v=2") 48 30, auto;
   --rugged-box: polygon(
     2% 4%, 10% 2%, 19% 4%, 29% 2%, 39% 4%, 50% 2%, 61% 4%, 71% 2%,
     82% 4%, 92% 2%, 98% 6%, 97% 18%, 98% 29%, 97% 40%, 98% 52%,
@@ -26,6 +27,7 @@ body {
   background-position: center;
   background-repeat: no-repeat;
   background-size: 110% 110%;
+  cursor: var(--eye-cursor);
   font-family: "Jinheeee", sans-serif;
   isolation: isolate;
   overflow: hidden;
@@ -113,7 +115,7 @@ main {
   border-radius: 50%;
   background: rgba(32, 32, 48, 0.8);
   color: #ffd75e;
-  cursor: pointer;
+  cursor: var(--eye-cursor);
 }
 
 .theme-toggle svg {
@@ -148,7 +150,7 @@ main {
   border: 0;
   background: transparent;
   text-decoration: none;
-  cursor: pointer;
+  cursor: var(--eye-cursor);
   transition: filter 160ms ease, transform 160ms ease;
 }
 
@@ -240,7 +242,7 @@ body:not(.night) .start-screen {
   font: inherit;
   font-family: "Jinheeee", sans-serif;
   font-size: 1.45rem;
-  cursor: pointer;
+  cursor: var(--eye-cursor);
   transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
 }
 
@@ -439,7 +441,7 @@ body:not(.night) .start-screen {
   color: #2B1B4B;
   font: inherit;
   font-weight: 700;
-  cursor: pointer;
+  cursor: var(--eye-cursor);
   clip-path: polygon(
     3% 12%, 12% 4%, 22% 8%, 32% 3%, 43% 7%, 55% 3%, 66% 8%, 78% 4%,
     91% 9%, 97% 20%, 94% 36%, 98% 50%, 94% 64%, 97% 80%, 89% 94%,
@@ -457,7 +459,7 @@ body.night .game-button {
 }
 
 .game-button:disabled {
-  cursor: default;
+  cursor: var(--eye-cursor);
   opacity: 0.7;
 }
 

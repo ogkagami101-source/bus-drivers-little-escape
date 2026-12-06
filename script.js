@@ -297,7 +297,9 @@ async function startMiniGame() {
     setGameStatus(
       error.name === "NotAllowedError"
         ? "Camera access was denied. Allow camera access, then try again."
-        : "Could not start camera hand tracking. Check your camera and try again."
+        : error.message === "Camera access requires HTTPS or localhost."
+          ? "Camera access requires HTTPS or localhost. Run start-local-server.bat or open this site over HTTPS."
+          : "Could not start camera hand tracking. Check your camera and try again."
     );
     retryGameButton.hidden = false;
     startGameButton.disabled = false;
@@ -517,7 +519,9 @@ async function startDrinkGame() {
     setDrinkStatus(
       error.name === "NotAllowedError"
         ? "Camera access was denied. Allow camera access, then try again."
-        : "Could not start mouth tracking. Check your camera and try again."
+        : error.message === "Camera access requires HTTPS or localhost."
+          ? "Camera access requires HTTPS or localhost. Run start-local-server.bat or open this site over HTTPS."
+          : "Could not start mouth tracking. Check your camera and try again."
     );
     retryDrinkGameButton.hidden = false;
   }

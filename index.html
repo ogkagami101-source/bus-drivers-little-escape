@@ -15,6 +15,7 @@
       }
 
       :root {
+        --game-cursor: url("images/bus-cursor.png") 48 23, auto;
         color-scheme: light;
         font-family: "Jinheeee", sans-serif;
         color: #172a3a;
@@ -32,6 +33,7 @@
         margin: 0;
         overflow: hidden;
         background: #f8f6e8;
+        cursor: var(--game-cursor);
       }
 
       main {
@@ -71,23 +73,69 @@
         inset: 0;
       }
 
-      .map-artwork img {
+      .map-texture {
         position: absolute;
+        z-index: 0;
         inset: 0;
         width: 100%;
         height: 100%;
-        object-fit: cover;
+      }
+
+      .map-artwork img {
+        position: absolute;
+        z-index: 1;
+        top: 50%;
+        left: 50%;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+        --edge-fade: clamp(1rem, 2vw, 2rem);
+        -webkit-mask-image:
+          linear-gradient(
+            to right,
+            transparent,
+            #000 var(--edge-fade),
+            #000 calc(100% - var(--edge-fade)),
+            transparent
+          ),
+          linear-gradient(
+            to bottom,
+            transparent,
+            #000 var(--edge-fade),
+            #000 calc(100% - var(--edge-fade)),
+            transparent
+          );
+        -webkit-mask-composite: source-in;
+        mask-image:
+          linear-gradient(
+            to right,
+            transparent,
+            #000 var(--edge-fade),
+            #000 calc(100% - var(--edge-fade)),
+            transparent
+          ),
+          linear-gradient(
+            to bottom,
+            transparent,
+            #000 var(--edge-fade),
+            #000 calc(100% - var(--edge-fade)),
+            transparent
+          );
+        mask-composite: intersect;
+        transform: translate(-50%, -50%);
       }
 
       .map-title {
         position: absolute;
         z-index: 2;
-        top: clamp(1rem, 3vw, 2rem);
+        top: clamp(0.5rem, 1.5vw, 1rem);
         left: 50%;
-        width: min(38rem, calc(100% - 2rem));
+        width: min(32rem, calc(100% - 2rem));
         margin: 0;
         color: #000;
-        font-size: clamp(1.25rem, 3vw, 2.25rem);
+        font-size: clamp(0.9rem, 2vw, 1.5rem);
         font-weight: 400;
         line-height: 1.1;
         text-align: center;
@@ -110,7 +158,7 @@
         box-shadow: none;
         color: transparent;
         font-size: 0;
-        cursor: pointer;
+        cursor: var(--game-cursor);
       }
 
       .map-hotspot:focus-visible {
@@ -164,7 +212,7 @@
         color: #fff;
         font: inherit;
         font-weight: 700;
-        cursor: pointer;
+        cursor: var(--game-cursor);
       }
 
       .game-card button {
@@ -273,6 +321,7 @@
       </header>
       <section class="map-start" aria-label="Game map" tabindex="-1">
         <div class="map-artwork">
+          <canvas class="map-texture" aria-hidden="true"></canvas>
           <img
             src="./to%20jinhee%20kim/map.gif"
             alt="Hand-painted map with a winding road, people, birds, and landmarks"
@@ -348,7 +397,7 @@
         </article>
       </section>
       <section class="game-view" aria-label="Selected game" hidden>
-        <iframe title="Game" allow="camera; autoplay"></iframe>
+        <iframe title="Game" allow="camera 'self'; autoplay"></iframe>
       </section>
     </main>
     <script type="module" src="./bus-audio.js?v=3"></script>
@@ -363,6 +412,13 @@
       const mapStart = document.querySelector(".map-start");
       const mapArtwork = document.querySelector(".map-artwork");
       const mapImage = mapArtwork.querySelector("img");
+      const mapTexture = mapArtwork.querySelector(".map-texture");
+      const mapTextureContext = mapTexture.getContext("2d");
+
+      if (!mapTextureContext) {
+        console.error("Could not create the map texture canvas.");
+      }
+
       const gamePages = {
         fish: "./to%20jinhee%20kim/index%20(2).html?v=5",
         spy: "./to%20jinhee%20kim/bus-game.html",
@@ -437,7 +493,7 @@
           return;
         }
 
-        const scale = Math.max(
+        const scale = Math.min(
           mapArtwork.clientWidth / mapImage.naturalWidth,
           mapArtwork.clientHeight / mapImage.naturalHeight,
         );
@@ -454,14 +510,149 @@
         });
       }
 
+      function paintMapTexture() {
+        if (
+          !mapTextureContext ||
+          !mapImage.complete ||
+          !mapImage.naturalWidth ||
+          !mapArtwork.clientWidth ||
+          !mapArtwork.clientHeight
+        ) {
+          return;
+        }
+
+        const pixelRatio = window.devicePixelRatio || 1;
+        const canvasWidth = Math.ceil(mapArtwork.clientWidth * pixelRatio);
+        const canvasHeight = Math.ceil(mapArtwork.clientHeight * pixelRatio);
+        const mapScale = Math.min(
+          mapArtwork.clientWidth / mapImage.naturalWidth,
+          mapArtwork.clientHeight / mapImage.naturalHeight,
+        );
+        if (mapTexture.width !== canvasWidth) {
+          mapTexture.width = canvasWidth;
+        }
+        if (mapTexture.height !== canvasHeight) {
+          mapTexture.height = canvasHeight;
+        }
+
+        const tile = document.createElement("canvas");
+        const tileSize = 192;
+        tile.width = tileSize * 2;
+        tile.height = tileSize * 2;
+        const tileContext = tile.getContext("2d");
+        if (!tileContext) {
+          console.error("Could not create the map texture tile.");
+          return;
+        }
+
+        const sourceX = Math.round(mapImage.naturalWidth * 0.46);
+        const sourceY = Math.round(mapImage.naturalHeight * 0.02);
+        tileContext.drawImage(
+          mapImage,
+          sourceX,
+          sourceY,
+          tileSize,
+          tileSize,
+          0,
+          0,
+          tileSize,
+          tileSize,
+        );
+        tileContext.save();
+        tileContext.translate(tileSize * 2, 0);
+        tileContext.scale(-1, 1);
+        tileContext.drawImage(
+          mapImage,
+          sourceX,
+          sourceY,
+          tileSize,
+          tileSize,
+          0,
+          0,
+          tileSize,
+          tileSize,
+        );
+        tileContext.restore();
+        tileContext.save();
+        tileContext.translate(0, tileSize * 2);
+        tileContext.scale(1, -1);
+        tileContext.drawImage(
+          mapImage,
+          sourceX,
+          sourceY,
+          tileSize,
+          tileSize,
+          0,
+          0,
+          tileSize,
+          tileSize,
+        );
+        tileContext.restore();
+        tileContext.save();
+        tileContext.translate(tileSize * 2, tileSize * 2);
+        tileContext.scale(-1, -1);
+        tileContext.drawImage(
+          mapImage,
+          sourceX,
+          sourceY,
+          tileSize,
+          tileSize,
+          0,
+          0,
+          tileSize,
+          tileSize,
+        );
+        tileContext.restore();
+
+        const pattern = mapTextureContext.createPattern(tile, "repeat");
+        if (!pattern) {
+          console.error("Could not create the repeating map texture.");
+          return;
+        }
+
+        mapTextureContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+        mapTextureContext.clearRect(
+          0,
+          0,
+          mapArtwork.clientWidth,
+          mapArtwork.clientHeight,
+        );
+        mapTextureContext.setTransform(
+          pixelRatio * mapScale,
+          0,
+          0,
+          pixelRatio * mapScale,
+          0,
+          0,
+        );
+        mapTextureContext.fillStyle = pattern;
+        mapTextureContext.fillRect(
+          0,
+          0,
+          mapArtwork.clientWidth / mapScale,
+          mapArtwork.clientHeight / mapScale,
+        );
+      }
+
       gameButtons.forEach((button) => {
         button.addEventListener("click", () => showGame(button.dataset.game));
       });
       menuButton.addEventListener("click", showMenu);
       mapHomeButton.addEventListener("click", showMap);
-      mapImage.addEventListener("load", positionMapHotspots);
-      window.addEventListener("resize", positionMapHotspots, { passive: true });
+      mapImage.addEventListener("load", () => {
+        positionMapHotspots();
+        paintMapTexture();
+      });
+      window.addEventListener(
+        "resize",
+        () => {
+          positionMapHotspots();
+          paintMapTexture();
+        },
+        { passive: true },
+      );
       positionMapHotspots();
+      paintMapTexture();
       window.addEventListener("message", (event) => {
         const sameOrigin =
           event.origin === window.location.origin ||

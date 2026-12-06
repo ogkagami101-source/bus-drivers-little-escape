@@ -265,7 +265,9 @@ function failRound(error, message) {
     timerInterval = null;
   }
   finishCamera();
-  statusElement.textContent = message;
+  statusElement.textContent = error.message === "Camera access requires HTTPS or localhost."
+    ? "Camera access requires HTTPS or localhost. Run start-local-server.bat or open this site over HTTPS."
+    : message;
   startButton.disabled = false;
   startButton.textContent = "Try again";
 }

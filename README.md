@@ -16,5 +16,8 @@ and the standalone games can also be opened directly:
 - [Berry Shake](./new-game.html)
 - [Bus-window animation (route stop F)](./bus-world.html#route-f)
 
-Camera-based features require camera permission and may need to be opened from
-localhost or an HTTPS site.
+Camera-based features require camera permission and a secure page. To run the
+games locally on Windows, double-click [`start-local-server.bat`](./start-local-server.bat),
+leave its window open, then visit <http://localhost:8000/>. Choose **Allow**
+when the browser asks for camera access. To stop the local server, close its
+window or press Ctrl+C. When hosted online, use HTTPS (for example, GitHub Pages).
