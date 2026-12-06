@@ -1,0 +1,678 @@
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+@font-face {
+  font-family: "Jinheeee";
+  src: url("Jinheeee-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: normal;
+  font-display: swap;
+}
+
+body {
+  --rugged-box: polygon(
+    2% 4%, 10% 2%, 19% 4%, 29% 2%, 39% 4%, 50% 2%, 61% 4%, 71% 2%,
+    82% 4%, 92% 2%, 98% 6%, 97% 18%, 98% 29%, 97% 40%, 98% 52%,
+    97% 64%, 98% 76%, 96% 90%, 98% 96%, 88% 94%, 77% 97%, 66% 95%,
+    55% 97%, 44% 95%, 33% 97%, 22% 95%, 10% 97%, 2% 95%, 4% 84%,
+    2% 72%, 3% 60%, 2% 48%, 3% 36%, 2% 24%, 4% 12%
+  );
+  background-color: #87CEEB;
+  background-image: url("bus day.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 110% 110%;
+  font-family: "Jinheeee", sans-serif;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image: url("bus day.png");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 110% 110%;
+  animation: bus-boil 1.3s steps(1, end) infinite;
+  content: "";
+  pointer-events: none;
+}
+
+body.night {
+  background-color: #2B1B4B;
+  background-image: url("bus night.png");
+}
+
+body.night::before {
+  background-image: url("bus night.png");
+}
+
+@keyframes bus-boil {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  20% {
+    transform: translate(-0.2%, 0.1%);
+  }
+
+  40% {
+    transform: translate(0.15%, -0.12%);
+  }
+
+  60% {
+    transform: translate(0.05%, 0.16%);
+  }
+
+  80% {
+    transform: translate(-0.12%, -0.08%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}
+
+main {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+}
+
+#game-canvas {
+  display: block;
+  width: 1099px;
+  height: 810px;
+  background-color: transparent;
+}
+
+.theme-toggle {
+  position: fixed;
+  top: clamp(1rem, 3vw, 2rem);
+  left: clamp(1rem, 3vw, 2rem);
+  z-index: 4;
+  display: grid;
+  width: clamp(1.875rem, 4.25vw, 2.75rem);
+  aspect-ratio: 1;
+  padding: 0;
+  place-items: center;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: rgba(32, 32, 48, 0.8);
+  color: #ffd75e;
+  cursor: pointer;
+}
+
+.theme-toggle svg {
+  width: 58%;
+  height: 58%;
+  fill: currentColor;
+}
+
+.theme-toggle path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.exit-button {
+  position: fixed;
+  top: clamp(0.75rem, 2vw, 1.25rem);
+  right: clamp(0.75rem, 2vw, 1.25rem);
+  z-index: 4;
+  display: flex;
+  width: clamp(3rem, 5vw, 4rem);
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-decoration: none;
+  cursor: pointer;
+  transition: filter 160ms ease, transform 160ms ease;
+}
+
+.exit-button img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.exit-label {
+  color: #fff;
+  font: 600 clamp(0.7rem, 1vw, 0.875rem)/1.1 "Jinheeee", sans-serif;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+.exit-button:hover,
+.exit-button:focus-visible {
+  filter: brightness(1.08);
+  transform: scale(1.05);
+}
+
+.exit-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.start-screen {
+  --start-tint: rgba(78, 42, 120, 0.38);
+  --mode-button-background: #2B1B4B;
+  --mode-button-text: #fff;
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  padding: 1.5rem;
+  place-items: center;
+  background-color: var(--start-tint);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+body:not(.night) .start-screen {
+  --start-tint: rgba(135, 206, 235, 0.38);
+  --mode-button-background: #87CEEB;
+  --mode-button-text: #60753E;
+}
+
+.start-title-frame {
+  padding: 0.4rem;
+  background: #2B1B4B;
+  clip-path: var(--rugged-box);
+}
+
+.start-title {
+  margin: 0;
+  padding: 0.35rem 1.5rem 0.5rem;
+  background: #FFF9E6;
+  color: #2B1B4B;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  line-height: 1.15;
+  clip-path: var(--rugged-box);
+}
+
+.start-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 1.5rem;
+  color: #fff;
+  text-align: center;
+}
+
+.mode-options {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.mode-button {
+  display: grid;
+  min-width: 8rem;
+  padding: 0.65rem 1.25rem;
+  border: 0;
+  outline: none;
+  background: var(--mode-button-background);
+  color: var(--mode-button-text);
+  font: inherit;
+  font-family: "Jinheeee", sans-serif;
+  font-size: 1.45rem;
+  cursor: pointer;
+  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.mode-button {
+  clip-path: polygon(
+    3% 6%, 10% 3%, 16% 6%, 24% 2%, 31% 5%, 40% 3%, 48% 6%, 58% 2%,
+    66% 6%, 75% 3%, 84% 6%, 94% 3%, 97% 10%, 95% 18%, 98% 26%,
+    95% 35%, 98% 44%, 95% 54%, 98% 63%, 95% 72%, 98% 81%, 94% 91%,
+    97% 96%, 88% 94%, 79% 98%, 70% 94%, 61% 98%, 51% 95%, 42% 99%,
+    33% 95%, 23% 98%, 14% 94%, 5% 97%, 7% 88%, 3% 79%, 6% 69%,
+    2% 60%, 5% 50%, 2% 40%, 6% 31%, 3% 21%, 7% 12%
+  );
+}
+
+.mode-button:hover {
+  background-color: var(--mode-button-text);
+  color: var(--mode-button-background);
+  transform: scale(1.05);
+}
+
+.mode-button:focus-visible {
+  transform: scale(1.05);
+}
+
+#casual-mode:hover,
+#casual-mode:focus-visible {
+  transform: scale(1.15);
+}
+
+.start-screen[hidden] {
+  display: none;
+}
+
+.spy-game {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  color: #fff;
+  pointer-events: none;
+}
+
+.spy-game[hidden] {
+  display: none;
+}
+
+.character-bubble {
+  --bubble-color: rgba(255, 249, 230, 0.96);
+  position: absolute;
+  top: clamp(6rem, 25vh, 20rem);
+  left: clamp(14rem, 27vw, 29rem);
+  box-sizing: border-box;
+  width: min(30rem, calc(100vw - 2rem));
+  padding: 1rem 1.75rem;
+  isolation: isolate;
+  color: #2B1B4B;
+  pointer-events: auto;
+}
+
+.character-bubble::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bubble-color);
+  box-shadow: 0 0.5rem 1.5rem rgba(20, 15, 32, 0.32);
+  clip-path: var(--rugged-box);
+  content: "";
+  pointer-events: none;
+}
+
+.character-bubble::after {
+  position: absolute;
+  bottom: 1.25rem;
+  left: -0.8rem;
+  border-top: 0.75rem solid transparent;
+  border-right: 0.9rem solid var(--bubble-color);
+  border-bottom: 0.75rem solid transparent;
+  content: "";
+}
+
+.spy-riddle {
+  margin: 0;
+  font-family: "Jinheeee", sans-serif;
+  font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+  line-height: 1.35;
+}
+
+.spy-hint {
+  margin: 0.75rem 0 0;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(43, 27, 75, 0.2);
+  font-size: 0.95rem;
+}
+
+.answer-panel {
+  position: absolute;
+  right: 1rem;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 1rem;
+  box-sizing: border-box;
+  width: min(52rem, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 1rem 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(36, 27, 54, 0.92);
+  box-shadow: 0 0.5rem 1.5rem rgba(20, 15, 32, 0.35);
+  clip-path: var(--rugged-box);
+  color: #fff;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+
+.game-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.progress-readout {
+  margin: 0 0 0.65rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.lives-readout,
+.timer-readout {
+  margin: 0;
+  color: #FFD75E;
+  font-weight: 700;
+}
+
+.answer-bubble {
+  position: relative;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 0.75rem;
+  padding: 0.55rem 1.5rem;
+  isolation: isolate;
+  color: #2B1B4B;
+}
+
+.answer-bubble::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #FFF9E6;
+  clip-path: var(--rugged-box);
+  content: "";
+  pointer-events: none;
+}
+
+.answer-bubble::after {
+  position: absolute;
+  bottom: -0.4rem;
+  left: 1.25rem;
+  border-top: 0.5rem solid #FFF9E6;
+  border-right: 0.5rem solid transparent;
+  content: "";
+}
+
+.answer-panel label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+}
+
+.answer-controls {
+  display: flex;
+  gap: 0.65rem;
+}
+
+.answer-controls input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.7rem 1.5rem;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  background: #fff;
+  color: #231b30;
+  font: inherit;
+  clip-path: var(--rugged-box);
+}
+
+.answer-controls input:focus-visible,
+.game-button:focus-visible {
+  outline: 3px solid #FFD75E;
+  outline-offset: 2px;
+  box-shadow: inset 0 0 0 3px #FFD75E;
+}
+
+.game-button {
+  padding: 0.65rem 1rem;
+  border: 0;
+  background: #87CEEB;
+  color: #2B1B4B;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  clip-path: polygon(
+    3% 12%, 12% 4%, 22% 8%, 32% 3%, 43% 7%, 55% 3%, 66% 8%, 78% 4%,
+    91% 9%, 97% 20%, 94% 36%, 98% 50%, 94% 64%, 97% 80%, 89% 94%,
+    76% 90%, 65% 97%, 53% 92%, 41% 97%, 29% 92%, 16% 97%, 5% 88%,
+    8% 72%, 3% 58%, 7% 43%, 3% 27%
+  );
+}
+
+body.night .game-button {
+  background: #E5A070;
+}
+
+.game-button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.game-button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.spy-game [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .character-bubble {
+    top: 5rem;
+    left: 1rem;
+    width: calc(100% - 2rem);
+  }
+
+  .answer-panel {
+    right: 0.5rem;
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+    left: 0.5rem;
+    width: calc(100% - 1rem);
+    padding: 0.85rem 1.5rem;
+  }
+
+  .answer-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .answer-controls input {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-height: 540px) {
+  .character-bubble {
+    top: 4.5rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .answer-panel {
+    bottom: max(0.5rem, env(safe-area-inset-bottom));
+    padding: 0.75rem 2rem;
+  }
+
+  .answer-controls input {
+    padding: 0.75rem 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .mode-options {
+    flex-direction: column;
+    width: min(16rem, 100%);
+  }
+
+  .mode-button {
+    min-width: 0;
+  }
+}
+
+.game-over-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  padding: 1.5rem;
+  place-items: center;
+  background: rgba(36, 27, 54, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #2B1B4B;
+}
+
+.game-over-screen[hidden] {
+  display: none;
+}
+
+.game-over-card {
+  box-sizing: border-box;
+  width: min(30rem, 100%);
+  padding: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: #FFF9E6;
+  box-shadow: 0 0.75rem 2rem rgba(20, 15, 32, 0.4);
+  text-align: center;
+  clip-path: var(--rugged-box);
+}
+
+.game-over-card h2 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.game-over-card p {
+  margin: 0 0 1.5rem;
+  font-size: 1.2rem;
+}
+
+.game-over-card .game-button {
+  min-width: 9rem;
+  font-size: 1.3rem;
+}
+
+.instructions-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  padding: 1.5rem;
+  place-items: center;
+  background: rgba(36, 27, 54, 0.72);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: #2B1B4B;
+}
+
+.instructions-screen[hidden] {
+  display: none;
+}
+
+.instructions-card {
+  box-sizing: border-box;
+  width: min(38rem, 100%);
+  padding: clamp(2rem, 5vw, 3rem);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: #FFF9E6;
+  box-shadow: 0 0.75rem 2rem rgba(20, 15, 32, 0.4);
+  text-align: center;
+  clip-path: polygon(
+    3% 6%, 10% 3%, 16% 6%, 24% 2%, 31% 5%, 40% 3%, 48% 6%, 58% 2%,
+    66% 6%, 75% 3%, 84% 6%, 94% 3%, 97% 10%, 96% 18%, 96% 26%,
+    96% 35%, 96% 44%, 96% 54%, 96% 63%, 96% 72%, 96% 81%, 96% 91%,
+    97% 96%, 88% 94%, 79% 98%, 70% 94%, 61% 98%, 51% 95%, 42% 99%,
+    33% 95%, 23% 98%, 14% 94%, 5% 97%, 4% 88%, 3% 79%, 4% 69%,
+    2% 60%, 4% 50%, 2% 40%, 4% 31%, 3% 21%, 4% 12%
+  );
+}
+
+.instructions-card h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.instructions-card p {
+  margin: 0 0 1.5rem;
+  font-size: clamp(1rem, 2.5vw, 1.3rem);
+  line-height: 1.5;
+}
+
+.instructions-card .game-button {
+  min-width: 9rem;
+  font-size: 1.3rem;
+}
+
+body:not(.night) {
+  --day-green: #60753E;
+  --day-panel: rgba(235, 241, 219, 0.96);
+  --day-overlay: rgba(96, 117, 62, 0.72);
+}
+
+body:not(.night) .theme-toggle {
+  background: rgba(96, 117, 62, 0.88);
+  color: #FFF9E6;
+}
+
+body:not(.night) .start-screen {
+  --start-tint: rgba(96, 117, 62, 0.28);
+}
+
+body:not(.night) .start-title-frame {
+  background: #60753E;
+}
+
+body:not(.night) .start-title {
+  color: #60753E;
+}
+
+body:not(.night) .start-content,
+body:not(.night) .spy-game,
+body:not(.night) .character-bubble,
+body:not(.night) .answer-panel,
+body:not(.night) .answer-bubble,
+body:not(.night) .game-over-screen,
+body:not(.night) .instructions-screen {
+  color: var(--day-green);
+}
+
+body:not(.night) .mode-button:hover {
+  background-color: #DCE7C8;
+  color: var(--day-green);
+}
+
+body:not(.night) .spy-hint {
+  border-top-color: rgba(96, 117, 62, 0.3);
+}
+
+body:not(.night) .answer-panel {
+  background: var(--day-panel);
+}
+
+body:not(.night) .lives-readout,
+body:not(.night) .timer-readout {
+  color: var(--day-green);
+}
+
+body:not(.night) .answer-controls input {
+  border-color: rgba(96, 117, 62, 0.55);
+  color: var(--day-green);
+}
+
+body:not(.night) .game-button {
+  background: #DCE7C8;
+  color: var(--day-green);
+}
+
+body:not(.night) .game-over-screen,
+body:not(.night) .instructions-screen {
+  background: var(--day-overlay);
+}

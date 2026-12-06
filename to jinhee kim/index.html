@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eaf6ff">
+    <title>Fish and Bus Games</title>
+    <style>
+      @font-face {
+        font-family: "Jinheeee";
+        src: url("Jinheeee-Regular.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: light;
+        font-family: "Jinheeee", sans-serif;
+        color: #172a3a;
+        background: #eaf6ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 20rem;
+        min-height: 100vh;
+        margin: 0;
+        padding: clamp(1rem, 3vw, 2rem);
+        background: linear-gradient(145deg, #eaf6ff, #f8f6e8);
+      }
+
+      main {
+        display: flex;
+        width: min(80rem, 100%);
+        min-height: calc(100vh - clamp(2rem, 6vw, 4rem));
+        flex-direction: column;
+        gap: 1.25rem;
+        margin: 0 auto;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.8rem, 5vw, 3rem);
+      }
+
+      p {
+        color: #4a5b68;
+        line-height: 1.5;
+      }
+
+      .game-menu {
+        display: grid;
+        flex: 1;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+        align-content: center;
+        gap: 1.25rem;
+      }
+
+      .game-card {
+        display: flex;
+        min-height: 15rem;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.75rem;
+        border: 2px solid #d5e5ee;
+        border-radius: 1.25rem;
+        background: #fff;
+        box-shadow: 0 0.75rem 1.75rem rgba(23, 42, 58, 0.08);
+      }
+
+      .game-card h2 {
+        margin: 0;
+        font-size: 1.8rem;
+      }
+
+      .game-card p {
+        margin: 0.6rem 0 1.5rem;
+      }
+
+      .game-card button,
+      .game-controls button {
+        padding: 0.75rem 1.2rem;
+        border: 0;
+        border-radius: 0.6rem;
+        background: #176b87;
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .game-card button {
+        margin-top: auto;
+      }
+
+      .game-card button:hover,
+      .game-controls button:hover {
+        background: #10536b;
+      }
+
+      .game-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .game-controls[hidden] {
+        display: none;
+      }
+
+      .game-controls button[aria-pressed="true"] {
+        background: #60753e;
+      }
+
+      .game-controls .menu-button {
+        background: #59636b;
+      }
+
+      .game-view {
+        display: flex;
+        min-height: 70vh;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .game-view[hidden],
+      .game-menu[hidden] {
+        display: none;
+      }
+
+      iframe {
+        display: block;
+        width: 100%;
+        min-height: 70vh;
+        flex: 1;
+        border: 2px solid #d5e5ee;
+        border-radius: 1rem;
+        background: #fff;
+      }
+
+      button:focus-visible {
+        outline: 3px solid #f0a83b;
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 640px) {
+        body {
+          padding: 1rem;
+        }
+
+        main {
+          min-height: calc(100vh - 2rem);
+        }
+
+        .game-view,
+        iframe {
+          min-height: 72vh;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Fish and Bus Games</h1>
+        <nav class="game-controls" aria-label="Game navigation" hidden>
+          <button type="button" data-game="fish" aria-pressed="false">FiSh Game</button>
+          <button type="button" data-game="bus" aria-pressed="false">Bus Game</button>
+          <button class="menu-button" type="button">Choose a game</button>
+        </nav>
+      </header>
+      <section class="game-menu" aria-label="Choose a game">
+        <article class="game-card">
+          <h2>FiSh Game</h2>
+          <p>Catch fish by following the on-screen key sequences.</p>
+          <button type="button" data-game="fish">Play FiSh Game</button>
+        </article>
+        <article class="game-card">
+          <h2>Bus Game</h2>
+          <p>Play I Spy aboard the bus, with casual and hard modes.</p>
+          <button type="button" data-game="bus">Play Bus Game</button>
+        </article>
+      </section>
+      <section class="game-view" aria-label="Selected game" hidden>
+        <iframe title="Game" allow="autoplay"></iframe>
+      </section>
+    </main>
+    <script>
+      const menu = document.querySelector(".game-menu");
+      const navigation = document.querySelector(".game-controls");
+      const gameView = document.querySelector(".game-view");
+      const gameFrame = document.querySelector("iframe");
+      const gameButtons = document.querySelectorAll("[data-game]");
+      const menuButton = document.querySelector(".menu-button");
+      const gamePages = {
+        fish: "./index%20(2).html",
+        bus: "./bus-game.html",
+      };
+
+      function showGame(game) {
+        if (!Object.hasOwn(gamePages, game)) return;
+
+        if (gameFrame.dataset.game !== game) {
+          gameFrame.src = gamePages[game];
+          gameFrame.dataset.game = game;
+        }
+
+        menu.hidden = true;
+        navigation.hidden = false;
+        gameView.hidden = false;
+        gameFrame.title = game === "fish" ? "FiSh Game" : "Bus Game";
+        gameButtons.forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.game === game));
+        });
+      }
+
+      function showMenu() {
+        gameFrame.removeAttribute("src");
+        delete gameFrame.dataset.game;
+        gameFrame.title = "Game";
+        gameView.hidden = true;
+        navigation.hidden = true;
+        menu.hidden = false;
+        menu.querySelector("button").focus();
+      }
+
+      gameButtons.forEach((button) => {
+        button.addEventListener("click", () => showGame(button.dataset.game));
+      });
+      menuButton.addEventListener("click", showMenu);
+      window.addEventListener("message", (event) => {
+        const sameOrigin =
+          event.origin === window.location.origin ||
+          (window.location.protocol === "file:" && event.origin === "null");
+        if (
+          event.source === gameFrame.contentWindow &&
+          sameOrigin &&
+          event.data?.type === "games:home"
+        ) {
+          showMenu();
+        }
+      });
+    </script>
+  </body>
+</html>

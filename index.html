@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eaf6ff">
+    <title>Game Map</title>
+    <style>
+      @font-face {
+        font-family: "Jinheeee";
+        src: url("to%20jinhee%20kim/Jinheeee-Regular.ttf") format("truetype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: light;
+        font-family: "Jinheeee", sans-serif;
+        color: #172a3a;
+        background: #eaf6ff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        width: 100%;
+        height: 100%;
+        min-height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        background: #f8f6e8;
+      }
+
+      main {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100vh;
+      }
+
+      header {
+        position: fixed;
+        top: 0.75rem;
+        left: 0.75rem;
+        z-index: 4;
+      }
+
+      p {
+        color: #4a5b68;
+        line-height: 1.5;
+      }
+
+      .map-start {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        background: #f8f6e8;
+      }
+
+      .map-start[hidden] {
+        display: none;
+      }
+
+      .map-artwork {
+        position: absolute;
+        inset: 0;
+      }
+
+      .map-artwork img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .map-title {
+        position: absolute;
+        z-index: 2;
+        top: clamp(1rem, 3vw, 2rem);
+        left: 50%;
+        width: min(38rem, calc(100% - 2rem));
+        margin: 0;
+        color: #000;
+        font-size: clamp(1.25rem, 3vw, 2.25rem);
+        font-weight: 400;
+        line-height: 1.1;
+        text-align: center;
+        text-shadow: 0 1px 5px rgba(255, 255, 255, 0.85);
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+
+      .map-hotspot {
+        position: absolute;
+        z-index: 1;
+        display: block;
+        width: clamp(5rem, 11vw, 12rem);
+        aspect-ratio: 1;
+        padding: 0;
+        transform: translate(-50%, -50%);
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        box-shadow: none;
+        color: transparent;
+        font-size: 0;
+        cursor: pointer;
+      }
+
+      .map-hotspot:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+
+      .map-hotspot:hover {
+        background: transparent;
+      }
+
+      .game-menu {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+        align-content: center;
+        gap: 1rem;
+        overflow: auto;
+        padding: clamp(1rem, 4vw, 3rem);
+        background: linear-gradient(145deg, #eaf6ff, #f8f6e8);
+      }
+
+      .game-card {
+        display: flex;
+        min-height: 14rem;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 1.5rem;
+        border: 2px solid #d5e5ee;
+        border-radius: 1.25rem;
+        background: #fff;
+        box-shadow: 0 0.75rem 1.75rem rgba(23, 42, 58, 0.08);
+      }
+
+      .game-card h2 {
+        margin: 0;
+        font-size: 1.65rem;
+      }
+
+      .game-card p {
+        margin: 0.6rem 0 1.25rem;
+      }
+
+      button {
+        padding: 0.7rem 1rem;
+        border: 0;
+        border-radius: 0.6rem;
+        background: #176b87;
+        color: #fff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .game-card button {
+        margin-top: auto;
+      }
+
+      button:hover {
+        background: #10536b;
+      }
+
+      .game-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .game-controls[hidden] {
+        display: none;
+      }
+
+      .game-controls button[aria-pressed="true"] {
+        background: #60753e;
+      }
+
+      .game-controls .menu-button {
+        background: #59636b;
+      }
+
+      .game-controls .map-button {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        display: grid;
+        width: 4rem;
+        justify-items: center;
+        gap: 0.1rem;
+        padding: 0;
+        background: transparent;
+        color: #fff;
+        font-size: 0.75rem;
+        text-shadow: 0 1px 3px #000;
+      }
+
+      .map-button img {
+        display: block;
+        width: 100%;
+        height: auto;
+        mix-blend-mode: multiply;
+      }
+
+      .game-view {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        display: block;
+      }
+
+      .game-view[hidden],
+      .game-menu[hidden] {
+        display: none;
+      }
+
+      iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+        background: #fff;
+      }
+
+      button:focus-visible {
+        outline: 3px solid #f0a83b;
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 640px) {
+        .game-menu {
+          grid-template-columns: 1fr;
+          align-content: start;
+          padding-top: 5rem;
+        }
+      }
+
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <nav class="game-controls" aria-label="Game navigation" hidden>
+          <button type="button" data-game="fish" aria-pressed="false">FiSh</button>
+          <button type="button" data-game="spy" aria-pressed="false">I Spy</button>
+          <button type="button" data-game="berry" aria-pressed="false">Berry Shake</button>
+          <button type="button" data-game="window" aria-pressed="false">Bus Window</button>
+          <button type="button" data-game="world" aria-pressed="false">Bus World</button>
+          <button class="menu-button" type="button">Choose a game</button>
+          <button
+            class="map-button"
+            type="button"
+            aria-label="Return to map"
+            title="Map"
+          >
+            <img src="to%20jinhee%20kim/tfl.png" alt="" aria-hidden="true">
+            <span>Map</span>
+          </button>
+        </nav>
+      </header>
+      <section class="map-start" aria-label="Game map" tabindex="-1">
+        <div class="map-artwork">
+          <img
+            src="./to%20jinhee%20kim/map.gif"
+            alt="Hand-painted map with a winding road, people, birds, and landmarks"
+          >
+          <h1 class="map-title">Bus Driver's little escape</h1>
+          <button
+            class="map-hotspot bus-world-hotspot"
+            type="button"
+            data-game="world"
+            data-map-x="0.36"
+            data-map-y="0.18"
+            aria-label="Play Bus World from the hand on the map"
+          ></button>
+          <button
+            class="map-hotspot fish-hotspot"
+            type="button"
+            data-game="fish"
+            data-map-x="0.73"
+            data-map-y="0.37"
+            aria-label="Play the FiSh Game from the fish on the map"
+          ></button>
+          <button
+            class="map-hotspot"
+            type="button"
+            data-game="berry"
+            data-map-x="0.27"
+            data-map-y="0.53"
+            aria-label="Play Berry Shake from the berry tree on the map"
+          ></button>
+          <button
+            class="map-hotspot"
+            type="button"
+            data-game="spy"
+            data-map-x="0.74"
+            data-map-y="0.73"
+            aria-label="Play I Spy from the eye on the map"
+          ></button>
+          <button
+            class="map-hotspot"
+            type="button"
+            data-game="window"
+            data-map-x="0.48"
+            data-map-y="0.9"
+            aria-label="Watch the bus-window animation from the bus symbol on the map"
+          ></button>
+        </div>
+      </section>
+      <section class="game-menu" aria-label="Available games" hidden>
+        <article class="game-card">
+          <h2>FiSh Game</h2>
+          <p>Catch fish by following the on-screen key sequences.</p>
+          <button type="button" data-game="fish">Play FiSh</button>
+        </article>
+        <article class="game-card">
+          <h2>I Spy on the Bus</h2>
+          <p>Solve the passenger riddles in casual or hard mode.</p>
+          <button type="button" data-game="spy">Play I Spy</button>
+        </article>
+        <article class="game-card">
+          <h2>Berry Shake</h2>
+          <p>Pick berries by moving along with the camera game.</p>
+          <button type="button" data-game="berry">Play Berry Shake</button>
+        </article>
+        <article class="game-card">
+          <h2>Bus-window Animation</h2>
+          <p>Watch the changing scenes through the bus windows.</p>
+          <button type="button" data-game="window">Watch the animation</button>
+        </article>
+        <article class="game-card">
+          <h2>Bus World</h2>
+          <p>Explore the original bus route, scenes, and window-cleaning game.</p>
+          <button type="button" data-game="world">Explore Bus World</button>
+        </article>
+      </section>
+      <section class="game-view" aria-label="Selected game" hidden>
+        <iframe title="Game" allow="camera; autoplay"></iframe>
+      </section>
+    </main>
+    <script type="module" src="./bus-audio.js?v=3"></script>
+    <script>
+      const menu = document.querySelector(".game-menu");
+      const navigation = document.querySelector(".game-controls");
+      const gameView = document.querySelector(".game-view");
+      const gameFrame = document.querySelector("iframe");
+      const gameButtons = document.querySelectorAll("[data-game]");
+      const menuButton = document.querySelector(".menu-button");
+      const mapHomeButton = document.querySelector(".map-button");
+      const mapStart = document.querySelector(".map-start");
+      const mapArtwork = document.querySelector(".map-artwork");
+      const mapImage = mapArtwork.querySelector("img");
+      const gamePages = {
+        fish: "./to%20jinhee%20kim/index%20(2).html?v=5",
+        spy: "./to%20jinhee%20kim/bus-game.html",
+        berry: "./new-game.html",
+        window: "./bus-world.html#route-f",
+        world: "./bus-world.html#bus-scene",
+      };
+      const gameTitles = {
+        fish: "FiSh Game",
+        spy: "I Spy on the Bus",
+        berry: "Berry Shake",
+        window: "Bus-window Animation",
+        world: "Bus World",
+      };
+
+      function showGame(game) {
+        const page = gamePages[game];
+        if (!page) {
+          console.error(`Unknown game selected: ${game}`);
+          return;
+        }
+
+        if (gameFrame.dataset.game !== game) {
+          gameFrame.src = page;
+          gameFrame.dataset.game = game;
+        }
+
+        menu.hidden = true;
+        mapStart.hidden = true;
+        navigation.hidden =
+          game === "world" ||
+          game === "fish" ||
+          game === "berry" ||
+          game === "spy" ||
+          game === "window";
+        gameView.hidden = false;
+        gameFrame.title = gameTitles[game];
+        navigation.querySelectorAll("[data-game]").forEach((button) => {
+          button.setAttribute("aria-pressed", String(button.dataset.game === game));
+        });
+      }
+
+      function showMenu() {
+        gameFrame.removeAttribute("src");
+        delete gameFrame.dataset.game;
+        gameFrame.title = "Game";
+        gameView.hidden = true;
+        mapStart.hidden = true;
+        navigation.hidden = false;
+        menu.hidden = false;
+        menu.querySelector("button").focus();
+      }
+
+      function showMap() {
+        gameFrame.removeAttribute("src");
+        delete gameFrame.dataset.game;
+        gameFrame.title = "Game";
+        gameView.hidden = true;
+        menu.hidden = true;
+        navigation.hidden = true;
+        mapStart.hidden = false;
+        positionMapHotspots();
+        mapStart.focus();
+      }
+
+      function positionMapHotspots() {
+        if (
+          !mapImage.naturalWidth ||
+          !mapArtwork.clientWidth ||
+          !mapArtwork.clientHeight
+        ) {
+          return;
+        }
+
+        const scale = Math.max(
+          mapArtwork.clientWidth / mapImage.naturalWidth,
+          mapArtwork.clientHeight / mapImage.naturalHeight,
+        );
+        const imageWidth = mapImage.naturalWidth * scale;
+        const imageHeight = mapImage.naturalHeight * scale;
+        const offsetX = (mapArtwork.clientWidth - imageWidth) / 2;
+        const offsetY = (mapArtwork.clientHeight - imageHeight) / 2;
+
+        mapStart.querySelectorAll(".map-hotspot").forEach((hotspot) => {
+          hotspot.style.left =
+            `${offsetX + Number(hotspot.dataset.mapX) * imageWidth}px`;
+          hotspot.style.top =
+            `${offsetY + Number(hotspot.dataset.mapY) * imageHeight}px`;
+        });
+      }
+
+      gameButtons.forEach((button) => {
+        button.addEventListener("click", () => showGame(button.dataset.game));
+      });
+      menuButton.addEventListener("click", showMenu);
+      mapHomeButton.addEventListener("click", showMap);
+      mapImage.addEventListener("load", positionMapHotspots);
+      window.addEventListener("resize", positionMapHotspots, { passive: true });
+      positionMapHotspots();
+      window.addEventListener("message", (event) => {
+        const sameOrigin =
+          event.origin === window.location.origin ||
+          (window.location.protocol === "file:" && event.origin === "null");
+        if (
+          event.source === gameFrame.contentWindow &&
+          sameOrigin &&
+          event.data?.type === "games:home"
+        ) {
+          showMap();
+        }
+      });
+    </script>
+  </body>
+</html>

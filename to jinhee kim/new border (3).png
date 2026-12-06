@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FiSh Game</title>
+  <style>
+    @font-face {
+      font-family: "JinJay";
+      src: url("JinJay-Regular.otf") format("opentype");
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    body {
+      margin: 0;
+      font-family: "JinJay", sans-serif;
+      cursor: url("fishy.png") 48 14, auto;
+    }
+
+    body,
+    body * {
+      cursor: url("fishy.png") 48 14, auto;
+    }
+
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      background: url("oil pastel.gif.gif") center / cover no-repeat;
+    }
+
+    .key {
+      position: fixed;
+      top: 50%;
+      width: min(62.92vh, 514.8px);
+      transform: translateY(-50%);
+      z-index: 1;
+      filter: drop-shadow(0 0 7px rgba(170, 220, 180, 0.75));
+      transition: filter 100ms ease;
+    }
+
+    .key.is-pressed {
+      filter:
+        sepia(1) saturate(8) hue-rotate(-12deg) brightness(1)
+        drop-shadow(0 0 9px rgba(170, 220, 180, 0.9));
+    }
+
+    .fisher {
+      position: fixed;
+      top: calc(50% - 15px);
+      left: calc(50% - 24px);
+      height: 72vh;
+      transform: translate(-50%, -50%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .key-left {
+      top: calc(50% + 69px);
+      left: calc(112px - min(31.46vh, 257.4px) + 27vw);
+    }
+
+    .key-right {
+      top: calc(50% + 69px);
+      right: calc(88px - min(31.46vh, 257.4px) + 27vw);
+    }
+
+    .key-sequence {
+      position: fixed;
+      top: 18vh;
+      left: 50%;
+      display: flex;
+      gap: 4px;
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+
+    .fish-caught {
+      position: fixed;
+      top: 28px;
+      right: 28px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7.537px 10.55px;
+      border-radius: 6.029px;
+      background: #fff;
+      color: #000;
+      font: 500 18.991px "JinJay", sans-serif;
+      letter-spacing: 1.055px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .fish-caught-icon {
+      position: relative;
+      display: block;
+      width: 48px;
+      height: 24px;
+      overflow: hidden;
+    }
+
+    .fish-caught-icon img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 80px;
+      max-width: none;
+      transform: translate(-50%, -50%);
+    }
+
+    body.game-failed .fish-caught {
+      display: none;
+    }
+
+    .sequence-key {
+      position: relative;
+      width: min(4.2vh, 48px);
+      aspect-ratio: 1;
+      overflow: hidden;
+      transition: opacity 120ms ease, filter 120ms ease;
+      animation: key-pop 250ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+
+    .sequence-key.is-current {
+      filter: drop-shadow(0 0 5px #ffd700);
+    }
+
+    .sequence-key img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 500%;
+      max-width: none;
+      transform: translate(-50%, -50%);
+      filter: drop-shadow(0 0 4px rgba(170, 220, 180, 0.7));
+      transition: filter 120ms ease;
+    }
+
+    .sequence-key.sequence-s img,
+    .sequence-key.sequence-f img {
+      top: calc(50% + 32px);
+    }
+
+    .sequence-key.is-complete img {
+      filter:
+        brightness(0) saturate(100%) invert(48%) sepia(100%) saturate(459%) hue-rotate(73deg) brightness(96%) contrast(104%)
+        drop-shadow(0 0 4px rgba(170, 220, 180, 0.7));
+    }
+
+    .key-sequence.is-failing .sequence-key img {
+      animation: key-fail-flash 200ms steps(1, end) 4;
+    }
+
+    @keyframes key-fail-flash {
+      0%, 49% {
+        filter: brightness(0) saturate(100%) invert(14%) sepia(98%) saturate(6724%) hue-rotate(4deg) brightness(100%) contrast(120%);
+      }
+      50%, 100% {
+        filter: none;
+      }
+    }
+
+    @keyframes key-pop {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.6);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .fish {
+      position: fixed;
+      top: 90%;
+      left: 0;
+      height: min(32vh, 320px);
+      width: auto;
+      --fish-swim-duration: 13.6s;
+      transform: translate(-100%, -50%);
+      transition: opacity 100ms ease, filter 250ms ease;
+      animation:
+        swim-across var(--fish-swim-duration) linear 1 forwards,
+        fish-bob 1.2s ease-in-out infinite,
+        fish-wobble 1.6s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .fish.is-hidden {
+      opacity: 0;
+      animation-play-state: paused;
+    }
+
+    .cursor-fish {
+      position: fixed;
+      display: block;
+      width: min(14vw, 154px);
+      aspect-ratio: 2732 / 2048;
+      background-color: #595671;
+      -webkit-mask: url("fishy.png") center / contain no-repeat;
+      mask: url("fishy.png") center / contain no-repeat;
+      pointer-events: none;
+      z-index: 11;
+      animation: cursor-fish-trail 700ms ease-out forwards;
+    }
+
+    .start-fish-mark {
+      position: fixed;
+      width: min(23vw, 253px);
+      height: auto;
+      transform: translate(-50%, -50%);
+      filter: brightness(0) invert(1);
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .game-border {
+      position: fixed;
+      inset: 0;
+      display: none;
+      width: 100vw;
+      height: 100vh;
+      opacity: 1;
+      pointer-events: none;
+      z-index: 13;
+      transform: scale(1.008);
+      transform-origin: center;
+      animation: border-boil 1.2s steps(2, end) infinite;
+    }
+
+    .home-link {
+      position: fixed;
+      top: 0.75rem;
+      right: 0.75rem;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 3.75rem;
+      padding: 0.25rem;
+      border: 1px solid #add8e6;
+      border-radius: 0.5rem;
+      background: rgba(89, 86, 113, 0.94);
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 160ms ease;
+    }
+
+    .home-link img {
+      display: block;
+      width: 3.25rem;
+      height: 3.25rem;
+      object-fit: contain;
+      transition: transform 160ms ease;
+    }
+
+    .home-link .exit-label {
+      max-height: 0;
+      overflow: hidden;
+      font: 600 0.85rem/1.2 "JinJay", sans-serif;
+      opacity: 0;
+      transition: max-height 160ms ease, opacity 160ms ease;
+    }
+
+    .home-link:hover .exit-label,
+    .home-link:focus-visible .exit-label {
+      max-height: 1.2rem;
+      opacity: 1;
+    }
+
+    .home-link:hover img,
+    .home-link:focus-visible img {
+      transform: scale(1.08);
+    }
+
+    .home-link:focus-visible {
+      outline: 3px solid #ffd700;
+      outline-offset: 3px;
+    }
+
+    @keyframes border-boil {
+      0%, 100% {
+        transform: translate(0, 0) scale(1.008);
+      }
+      25% {
+        transform: translate(1px, -1px) scale(1.008) rotate(0.04deg);
+      }
+      50% {
+        transform: translate(-1px, 1px) scale(1.008) rotate(-0.04deg);
+      }
+      75% {
+        transform: translate(1px, 1px) scale(1.008) rotate(0.03deg);
+      }
+    }
+
+    .start-screen:not(.is-dismissed) ~ .game-border {
+      display: block;
+    }
+
+    body.game-failed .game-border {
+      filter: brightness(0) invert(1);
+      opacity: 1;
+    }
+
+    body:not(.game-started) .fish {
+      animation-play-state: paused;
+    }
+
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(135, 206, 250, 0.34);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+      z-index: 10;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 250ms ease, visibility 0s linear 250ms;
+    }
+
+    .start-content {
+      display: grid;
+      justify-items: center;
+      gap: 24px;
+    }
+
+    .mode-screen,
+    .instruction-screen {
+      display: none;
+      box-sizing: border-box;
+      width: min(82vw, 660px);
+      padding: clamp(14px, 2.4vw, 24px);
+      border: 0;
+      border-radius: 20px;
+      background: #595671;
+      box-shadow: none;
+      color: #fff;
+      text-align: center;
+      font-family: "JinJay", sans-serif;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mode-screen h1,
+    .instruction-screen h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 36px);
+    }
+
+    .mode-screen > p {
+      margin: 0;
+      font-size: clamp(17px, 2.2vw, 25px);
+    }
+
+    .mode-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      width: 100%;
+    }
+
+    .mode-button {
+      display: grid;
+      gap: 8px;
+      padding: 14px;
+      font-size: clamp(20px, 2.8vw, 28px);
+      letter-spacing: 2px;
+    }
+
+    .start-screen .mode-button {
+      border: 2px solid #add8e6;
+      background: #595671;
+      color: #fff;
+    }
+
+    .start-screen .mode-button:hover {
+      border-color: #fff;
+      background: #add8e6;
+      color: #595671;
+      letter-spacing: 2px;
+    }
+
+    .mode-button span {
+      font-size: clamp(14px, 1.8vw, 19px);
+      letter-spacing: 0;
+      line-height: 1.25;
+    }
+
+    .instruction-list {
+      display: grid;
+      gap: 8px;
+      width: min(100%, 760px);
+      margin: 0;
+      padding-left: 1.4em;
+      text-align: left;
+      font-size: clamp(17px, 2.2vw, 25px);
+      line-height: 1.35;
+    }
+
+    .instruction-screen .continue-button {
+      padding: 10px 28px;
+      font-size: clamp(17px, 2.8vw, 27px);
+    }
+
+    .start-screen.show-modes .start-content {
+      display: none;
+    }
+
+    .start-screen.show-modes .mode-screen {
+      display: flex;
+    }
+
+    .start-screen.show-instructions .start-content {
+      display: none;
+    }
+
+    .start-screen.show-instructions .instruction-screen {
+      display: flex;
+    }
+
+    .start-screen.is-failed {
+      background: #595671;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .start-screen.is-failed .mode-screen,
+    .start-screen.is-failed .instruction-screen {
+      display: none;
+    }
+
+    .start-screen.is-failed .start-button {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #000;
+      color: #fff;
+    }
+
+    .start-screen.is-failed .start-button:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      background-color: #add8e6;
+      color: #000;
+      animation: play-again-light-blue-flash 500ms steps(1, end) infinite;
+    }
+
+    .start-screen.is-failed .start-button:focus-visible {
+      outline-color: #fff;
+    }
+
+    .restart-button {
+      display: none;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font: 500 16px "JinJay", sans-serif;
+      letter-spacing: 2px;
+      text-decoration: underline;
+      cursor: url("fishy.png") 48 14, auto;
+      transition: letter-spacing 180ms ease;
+    }
+
+    .start-screen.is-failed .restart-button {
+      display: block;
+      position: absolute;
+      top: calc(50% + 128px);
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .start-screen.is-failed .restart-button:hover {
+      color: #add8e6;
+    }
+
+    .start-screen.is-failed .restart-button:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 4px;
+    }
+
+    @keyframes play-again-light-blue-flash {
+      0%, 49% {
+        background-color: #add8e6;
+        color: #000;
+      }
+      50%, 100% {
+        background-color: #595671;
+        color: #fff;
+      }
+    }
+
+    .failure-summary {
+      display: none;
+      position: absolute;
+      top: calc(50% + 58px);
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fff;
+      font: 500 20px "JinJay", sans-serif;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .start-screen.is-failed .failure-summary {
+      display: block;
+    }
+
+    .high-score-summary {
+      display: none;
+      position: absolute;
+      top: calc(50% + 88px);
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fff;
+      font: 500 20px "JinJay", sans-serif;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .start-screen.is-failed .high-score-summary {
+      display: block;
+    }
+
+    .start-screen.is-dismissed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .start-button {
+      padding: 15.714px 40px;
+      border: 0;
+      border-radius: 11.429px;
+      background: #000;
+      color: #fff;
+      box-shadow: 0 5.714px 20px rgba(0, 0, 0, 0.35);
+      font: 400 clamp(20px, 3.571vw, 37.143px) "JinJay", sans-serif;
+      letter-spacing: 8.1648px;
+      cursor: url("fishy.png") 48 14, auto;
+      transition: transform 150ms ease, background-color 150ms ease, color 150ms ease, letter-spacing 180ms ease;
+    }
+
+    button:hover {
+      letter-spacing: 0.3em;
+    }
+
+    .start-button:hover {
+      background: #fff;
+      color: #000;
+      transform: scale(1.06);
+    }
+
+    .continue-button {
+      background: #595671;
+    }
+
+    .continue-button:hover {
+      background: #595671;
+      color: #fff;
+    }
+
+    .title-start-button {
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      outline: none;
+      background: transparent;
+      box-shadow: none;
+      line-height: 0;
+      transform-origin: center;
+    }
+
+    .title-start-button:focus-visible {
+      outline: none;
+    }
+
+    .title-start-button img {
+      display: block;
+      width: min(95vw, 760px);
+      height: auto;
+      transition: transform 150ms ease, filter 150ms ease;
+    }
+
+    .title-start-button:hover {
+      background: transparent;
+      transform: scale(1.04);
+    }
+
+    .title-start-button:hover img {
+      transform: scale(1.04);
+      filter: none;
+    }
+
+    .start-button:focus-visible {
+      outline: 4px solid #fff;
+      outline-offset: 6px;
+    }
+
+    .start-button.title-start-button:focus-visible {
+      outline: none;
+    }
+
+    .start-screen:not(.is-failed) .start-button {
+      box-shadow:
+        0 5.714px 20px rgba(0, 0, 0, 0.35),
+        0 0 32px 18px rgba(135, 206, 250, 0.55);
+    }
+
+    .start-screen:not(.is-failed) .start-button.title-start-button {
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      filter: none;
+    }
+
+    .mode-screen,
+    .instruction-screen,
+    .fish-caught,
+    .start-screen .start-button:not(.title-start-button) {
+      clip-path: polygon(
+        1.5% 2%, 8% 0.8%, 14% 2.4%, 22% 0.6%, 30% 2%, 38% 0.7%,
+        46% 2.3%, 54% 0.6%, 62% 2%, 70% 0.7%, 79% 2.4%, 87% 0.6%,
+        95% 2.3%, 99% 1%, 98% 11%, 99.5% 20%, 98% 30%, 99.6% 39%,
+        98.3% 49%, 99.5% 59%, 98.1% 69%, 99.4% 79%, 98.2% 89%, 99.5% 97%,
+        92% 98.8%, 84% 97%, 76% 99.3%, 68% 97.5%, 60% 99.5%, 51% 97.2%,
+        43% 99.4%, 34% 97.3%, 26% 99.1%, 18% 97%, 10% 99%, 2% 97%,
+        1% 90%, 2.5% 81%, 0.8% 72%, 2% 62%, 0.7% 52%, 2.2% 42%,
+        0.6% 33%, 2% 23%, 0.7% 13%
+      );
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='.22'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+      background-blend-mode: soft-light;
+    }
+
+    @keyframes fish-bob {
+      0%, 100% {
+        top: calc(90% - 6px);
+      }
+      50% {
+        top: calc(90% + 6px);
+      }
+    }
+
+    @keyframes fish-wobble {
+      from {
+        rotate: -4deg;
+      }
+      to {
+        rotate: 4deg;
+      }
+    }
+
+    @keyframes swim-across {
+      to {
+        left: 100%;
+        transform: translate(0, -50%);
+      }
+    }
+
+    @keyframes cursor-fish-trail {
+      from {
+        opacity: 0.8;
+        transform: translate(-50%, -50%) rotate(var(--angle, 0deg)) scale(0.8);
+      }
+      to {
+        opacity: 0;
+        transform: translate(-50%, -50%) rotate(var(--angle, 0deg)) scale(0.35);
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <a class="home-link" href="../index.html" aria-label="Exit to game selection" title="Exit">
+    <img src="../bus-game/tfl.png" alt="">
+    <span class="exit-label" aria-hidden="true">Exit</span>
+  </a>
+  <canvas></canvas>
+  <img class="key key-left" src="new s.png" alt="S key">
+  <img class="fisher" src="chill.png" alt="Fisher">
+  <img class="key key-right" src="new f.png" alt="F key">
+  <div class="key-sequence" role="group" aria-label="Random S and F key combination"></div>
+  <div class="fish-caught" aria-live="polite">
+    <span class="fish-caught-icon" aria-hidden="true"><img src="fishy.png" alt=""></span>
+    <span id="fish-caught-count">0</span>
+  </div>
+  <img class="fish" src="fishy.png" alt="">
+  <div class="start-screen">
+    <div class="start-content">
+      <button class="start-button title-start-button" type="button" aria-label="Start game">
+        <img src="NEW TITLE.png" alt="">
+      </button>
+      <div class="failure-summary" role="status">fish caught: <span id="failure-fish-count">0</span></div>
+      <div class="high-score-summary" role="status">high score: <span id="high-score">0</span></div>
+      <button class="restart-button" type="button">restart</button>
+    </div>
+    <section class="mode-screen" aria-labelledby="mode-title">
+      <h1 id="mode-title">Choose your mode</h1>
+      <p>Pick a difficulty before you start fishing.</p>
+      <div class="mode-options">
+        <button class="start-button mode-button" type="button" data-mode="casual">
+          Casual
+          <span>Shorter combinations and a slower fish.</span>
+        </button>
+        <button class="start-button mode-button" type="button" data-mode="hard">
+          Hard
+          <span>Longer combinations and a faster fish.</span>
+        </button>
+      </div>
+    </section>
+    <section class="instruction-screen" aria-labelledby="instructions-title">
+      <h1 id="instructions-title">How to play</h1>
+      <ol class="instruction-list">
+      </ol>
+      <button class="start-button continue-button" type="button">continue</button>
+    </section>
+  </div>
+  <img class="game-border" src="new border.png" alt="" aria-hidden="true">
+  <audio id="theme-music" autoplay loop preload="auto" aria-hidden="true">
+    <source src="ocean-theme.wav" type="audio/wav">
+  </audio>
+  <audio id="fish-crowd-cue" preload="auto" aria-hidden="true">
+    <source src="fish-crowd.wav" type="audio/wav">
+  </audio>
+  <script>
+    const sKeyImage = document.querySelector(".key-left");
+    const fKeyImage = document.querySelector(".key-right");
+    const fisherImage = document.querySelector(".fisher");
+    const fishImage = document.querySelector(".fish");
+    const keySequenceDisplay = document.querySelector(".key-sequence");
+    const fishCaughtCountDisplay = document.querySelector("#fish-caught-count");
+    const failureFishCountDisplay = document.querySelector("#failure-fish-count");
+    const highScoreDisplay = document.querySelector("#high-score");
+    const highScoreStorageKey = "fish-catching-high-score";
+    const startScreen = document.querySelector(".start-screen");
+    const startButton = document.querySelector(".start-button");
+    const modeButtons = document.querySelectorAll(".mode-button");
+    const instructionsTitle = document.querySelector("#instructions-title");
+    const instructionList = document.querySelector(".instruction-list");
+    const continueButton = document.querySelector(".continue-button");
+    const restartButton = document.querySelector(".restart-button");
+    const themeMusic = document.querySelector("#theme-music");
+    const fishCrowdCue = document.querySelector("#fish-crowd-cue");
+    const minimumFishSwimDuration = 2.9;
+    const sequenceLengthIncreaseStart = 7;
+    const sequenceLengthInterval = 5;
+    const maximumSequenceLength = 18;
+    const gameModes = {
+      casual: {
+        label: "Casual",
+        initialFishSwimDuration: 12.5,
+        fishCatchSpeedup: 0.25,
+        initialMinimumSequenceLength: 1,
+        initialMaximumSequenceLength: 12,
+        instructions: [
+          "Watch the S and F keys shown in the sequence at the top.",
+          "Press the keys in the same order before the fish swims away.",
+          "Complete the sequence to catch the fish and increase your score.",
+          "A wrong key or an escaped fish ends the game.",
+          "Casual starts with shorter sequences and a slower fish; the challenge increases as you catch more fish.",
+        ],
+      },
+      hard: {
+        label: "Hard",
+        initialFishSwimDuration: 9.5,
+        fishCatchSpeedup: 0.35,
+        initialMinimumSequenceLength: 4,
+        initialMaximumSequenceLength: 16,
+        instructions: [
+          "Watch the S and F keys shown in the sequence at the top.",
+          "Press the keys in the same order before the fish swims away.",
+          "Complete the sequence to catch the fish and increase your score.",
+          "A wrong key or an escaped fish ends the game.",
+          "Hard starts with longer sequences and a faster fish, and both get tougher as you catch more fish.",
+        ],
+      },
+    };
+    const activeKeys = new Set();
+    const audioContext = window.AudioContext ? new AudioContext() : null;
+    let keySequence = [];
+    let sequenceProgress = 0;
+    let isCompleting = false;
+    let isRevealing = true;
+    let gameStarted = false;
+    let selectedGameMode = "casual";
+    let fishCaughtCount = 0;
+    let fisherResetTimer = null;
+    let lastTrailX = 0;
+    let lastTrailY = 0;
+    let hasTrailPoint = false;
+    let bubbleNoiseBuffer = null;
+    let bubbleSoundTimer = null;
+    let isBubbleSoundHovering = false;
+    let isThemeMusicUnavailable = false;
+    const startFishMarks = new Set();
+
+    function setTitleStartButton() {
+      startButton.replaceChildren();
+      const titleImage = document.createElement("img");
+      titleImage.src = "NEW TITLE.png";
+      titleImage.alt = "";
+      startButton.appendChild(titleImage);
+    }
+
+    function playFishCrowdCue() {
+      fishCrowdCue.currentTime = 0;
+      const playback = fishCrowdCue.play();
+      if (playback) {
+        playback.catch(error => {
+          if (error.name === "NotAllowedError") return;
+
+          console.error("Could not play fish crowd cue.", error);
+        });
+      }
+    }
+
+    function startThemeMusic() {
+      if (isThemeMusicUnavailable || !themeMusic.paused) return;
+
+      const playback = themeMusic.play();
+      if (playback) {
+        playback.catch(error => {
+          if (error.name === "NotAllowedError") return;
+
+          isThemeMusicUnavailable = true;
+          console.error("Could not play theme music.", error);
+        });
+      }
+    }
+
+    function loadHighScore() {
+      try {
+        const storedScore = window.localStorage.getItem(highScoreStorageKey);
+        if (storedScore === null) return 0;
+
+        const parsedScore = Number(storedScore);
+        if (!Number.isSafeInteger(parsedScore) || parsedScore < 0) {
+          console.error("Saved high score is invalid; ignoring it.");
+          return 0;
+        }
+
+        return parsedScore;
+      } catch (error) {
+        console.error("Could not load the saved high score.", error);
+        return 0;
+      }
+    }
+
+    let highScore = loadHighScore();
+    highScoreDisplay.textContent = String(highScore);
+
+    function recordHighScore() {
+      if (fishCaughtCount <= highScore) return;
+
+      highScore = fishCaughtCount;
+      highScoreDisplay.textContent = String(highScore);
+      try {
+        window.localStorage.setItem(highScoreStorageKey, String(highScore));
+      } catch (error) {
+        console.error("Could not save the high score.", error);
+      }
+    }
+
+    function enableSequenceBubbleSound() {
+      if (!audioContext) {
+        console.error("Web Audio is not supported; sequence bubble sounds are unavailable.");
+        return Promise.resolve();
+      }
+
+      if (audioContext.state === "suspended") {
+        return audioContext.resume().catch(error => {
+          console.error("Could not enable sequence bubble sounds.", error);
+        });
+      }
+
+      return Promise.resolve();
+    }
+
+    function playCorrectKeySound() {
+      if (!audioContext) {
+        console.error("Web Audio is not supported; correct-key ding is unavailable.");
+        return;
+      }
+
+      const playDing = () => {
+        const now = audioContext.currentTime;
+        const ding = audioContext.createOscillator();
+        const volume = audioContext.createGain();
+        ding.type = "sine";
+        ding.frequency.setValueAtTime(880, now);
+        ding.frequency.exponentialRampToValueAtTime(660, now + 0.22);
+        volume.gain.setValueAtTime(0.0001, now);
+        volume.gain.exponentialRampToValueAtTime(0.12, now + 0.008);
+        volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+        ding.connect(volume);
+        volume.connect(audioContext.destination);
+        ding.start(now);
+        ding.stop(now + 0.3);
+      };
+
+      if (audioContext.state === "running") {
+        playDing();
+      } else {
+        audioContext.resume().then(playDing).catch(error => {
+          console.error("Could not play correct-key ding.", error);
+        });
+      }
+    }
+
+    function playBubbleSound() {
+      if (!audioContext || audioContext.state !== "running") return;
+
+      const now = audioContext.currentTime;
+      const duration = 0.16 + Math.random() * 0.12;
+      const startingFrequency = 90 + Math.random() * 90;
+      const bubble = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+      bubble.type = "triangle";
+      bubble.frequency.setValueAtTime(startingFrequency, now);
+      bubble.frequency.exponentialRampToValueAtTime(300 + Math.random() * 220, now + duration * 0.28);
+      bubble.frequency.exponentialRampToValueAtTime(110 + Math.random() * 90, now + duration);
+      volume.gain.setValueAtTime(0.0001, now);
+      volume.gain.exponentialRampToValueAtTime(0.055, now + 0.01);
+      volume.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      bubble.connect(volume);
+      volume.connect(audioContext.destination);
+      bubble.start(now);
+      bubble.stop(now + duration + 0.01);
+
+      if (!bubbleNoiseBuffer) {
+        const noiseLength = Math.ceil(audioContext.sampleRate * 0.3);
+        bubbleNoiseBuffer = audioContext.createBuffer(1, noiseLength, audioContext.sampleRate);
+        const noiseData = bubbleNoiseBuffer.getChannelData(0);
+        for (let index = 0; index < noiseLength; index++) {
+          noiseData[index] = (Math.random() * 2 - 1) * (1 - index / noiseLength);
+        }
+      }
+
+      const splash = audioContext.createBufferSource();
+      const lowPass = audioContext.createBiquadFilter();
+      const splashVolume = audioContext.createGain();
+      splash.buffer = bubbleNoiseBuffer;
+      lowPass.type = "lowpass";
+      lowPass.frequency.setValueAtTime(1000 + Math.random() * 500, now);
+      lowPass.frequency.exponentialRampToValueAtTime(350, now + duration);
+      splashVolume.gain.setValueAtTime(0.0001, now);
+      splashVolume.gain.exponentialRampToValueAtTime(0.025, now + 0.008);
+      splashVolume.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      splash.connect(lowPass);
+      lowPass.connect(splashVolume);
+      splashVolume.connect(audioContext.destination);
+      splash.start(now, Math.random() * 0.02, duration);
+    }
+
+    function playFailBuzzSound() {
+      if (!audioContext) {
+        console.error("Web Audio is not supported; fail buzz sound is unavailable.");
+        return;
+      }
+
+      const playBuzz = () => {
+        const now = audioContext.currentTime;
+        const buzz = audioContext.createOscillator();
+        const lowPass = audioContext.createBiquadFilter();
+        const volume = audioContext.createGain();
+        buzz.type = "sawtooth";
+        buzz.frequency.setValueAtTime(125, now);
+        buzz.frequency.exponentialRampToValueAtTime(82, now + 0.45);
+        lowPass.type = "lowpass";
+        lowPass.frequency.setValueAtTime(700, now);
+        lowPass.Q.setValueAtTime(1.2, now);
+        volume.gain.setValueAtTime(0.0001, now);
+        volume.gain.exponentialRampToValueAtTime(0.16, now + 0.01);
+        volume.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+        buzz.connect(lowPass);
+        lowPass.connect(volume);
+        volume.connect(audioContext.destination);
+        buzz.start(now);
+        buzz.stop(now + 0.52);
+      };
+
+      if (audioContext.state === "running") {
+        playBuzz();
+      } else {
+        audioContext.resume().then(playBuzz).catch(error => {
+          console.error("Could not enable fail buzz sound.", error);
+        });
+      }
+    }
+
+    function scheduleBubbleSound() {
+      if (!isBubbleSoundHovering) return;
+      playBubbleSound();
+      bubbleSoundTimer = window.setTimeout(scheduleBubbleSound, 90 + Math.random() * 170);
+    }
+
+    function startBubbleSoundLoop() {
+      if (isBubbleSoundHovering || startScreen.classList.contains("is-dismissed")) return;
+      isBubbleSoundHovering = true;
+
+      if (!audioContext) {
+        console.error("Web Audio is not supported; hover bubble sounds are unavailable.");
+        return;
+      }
+
+      const beginLoop = () => {
+        if (!isBubbleSoundHovering) return;
+        scheduleBubbleSound();
+      };
+
+      if (audioContext.state === "running") {
+        beginLoop();
+      } else {
+        audioContext.resume().then(beginLoop).catch(error => {
+          isBubbleSoundHovering = false;
+          console.error("Could not enable hover bubble sounds.", error);
+        });
+      }
+    }
+
+    function stopBubbleSoundLoop() {
+      isBubbleSoundHovering = false;
+      if (bubbleSoundTimer !== null) {
+        window.clearTimeout(bubbleSoundTimer);
+        bubbleSoundTimer = null;
+      }
+    }
+
+    function restartFishAnimation() {
+      fishImage.style.animation = "none";
+      void fishImage.offsetHeight;
+      fishImage.style.removeProperty("animation");
+    }
+
+    function showFisherCelebration() {
+      if (fisherResetTimer !== null) {
+        window.clearTimeout(fisherResetTimer);
+      }
+
+      fisherImage.src = "woo.png";
+      fisherResetTimer = window.setTimeout(() => {
+        fisherImage.src = "chill.png";
+        fisherResetTimer = null;
+      }, 2000);
+    }
+
+    const fishColorFilters = [
+      "none",
+      "hue-rotate(35deg) saturate(1.25)",
+      "hue-rotate(75deg) saturate(1.35)",
+      "hue-rotate(125deg) saturate(1.2)",
+      "hue-rotate(180deg) saturate(1.3)",
+      "hue-rotate(225deg) saturate(1.25)",
+      "hue-rotate(285deg) saturate(1.35)",
+      "sepia(0.3) saturate(1.5) hue-rotate(320deg)",
+    ];
+
+    function randomizeFishColor() {
+      const currentFilter = fishImage.style.filter || "none";
+      const availableFilters = fishColorFilters.filter(filter => filter !== currentFilter);
+      const filter = availableFilters[Math.floor(Math.random() * availableFilters.length)];
+      fishImage.style.filter = filter;
+    }
+
+    function updateFishSwimSpeed() {
+      const mode = gameModes[selectedGameMode];
+      const duration = Math.max(
+        minimumFishSwimDuration,
+        mode.initialFishSwimDuration - fishCaughtCount * mode.fishCatchSpeedup
+      );
+      fishImage.style.setProperty("--fish-swim-duration", `${duration}s`);
+    }
+
+    function updateSequenceProgress() {
+      Array.from(keySequenceDisplay.children).forEach((keyImage, index) => {
+        keyImage.classList.toggle("is-complete", index < sequenceProgress);
+        keyImage.classList.toggle("is-current", index === sequenceProgress);
+      });
+    }
+
+    function createKeySequence() {
+      randomizeFishColor();
+      const mode = gameModes[selectedGameMode];
+      const difficultyIncrease = Math.min(
+        fishCaughtCount < sequenceLengthIncreaseStart
+          ? 0
+          : Math.floor((fishCaughtCount - sequenceLengthIncreaseStart) / sequenceLengthInterval) + 1,
+        maximumSequenceLength - mode.initialMaximumSequenceLength
+      );
+      const minimumLength = mode.initialMinimumSequenceLength + difficultyIncrease;
+      const maximumLength = mode.initialMaximumSequenceLength + difficultyIncrease;
+      const length = Math.floor(Math.random() * (maximumLength - minimumLength + 1)) + minimumLength;
+      keySequence = Array.from({ length }, () => Math.random() < 0.5 ? "s" : "f");
+      sequenceProgress = 0;
+      keySequenceDisplay.replaceChildren();
+
+      keySequence.forEach((key, index) => {
+        const frame = document.createElement("div");
+        const image = document.createElement("img");
+        frame.className = "sequence-key";
+        if (key === "s") frame.classList.add("sequence-s");
+        if (key === "f") frame.classList.add("sequence-f");
+        frame.style.animationDelay = `${index * 0.25}s`;
+        frame.addEventListener("animationstart", playBubbleSound, { once: true });
+        image.src = key === "s" ? "new s.png" : "new f.png";
+        image.alt = `${key.toUpperCase()} key`;
+        frame.appendChild(image);
+        keySequenceDisplay.appendChild(frame);
+      });
+
+      updateSequenceProgress();
+      isRevealing = true;
+      fishImage.classList.add("is-hidden");
+      restartFishAnimation();
+
+      window.setTimeout(() => {
+        isRevealing = false;
+        fishImage.classList.remove("is-hidden");
+      }, keySequence.length * 250);
+    }
+
+    function completeKeySequence() {
+      isCompleting = true;
+      fishImage.classList.add("is-hidden");
+      showFisherCelebration();
+      fishCaughtCount++;
+      fishCaughtCountDisplay.textContent = String(fishCaughtCount);
+      recordHighScore();
+      updateFishSwimSpeed();
+      restartFishAnimation();
+
+      window.setTimeout(() => {
+        isCompleting = false;
+        enableSequenceBubbleSound().then(createKeySequence);
+      }, 350);
+    }
+
+    function showFailureScreen() {
+      gameStarted = false;
+      document.body.classList.remove("game-started");
+      startScreen.classList.add("is-failed");
+      startScreen.classList.remove("is-dismissed");
+      startButton.textContent = "play again";
+      document.body.classList.add("game-failed");
+    }
+
+    function failSequence() {
+      gameStarted = false;
+      isCompleting = true;
+      document.body.classList.remove("game-started");
+      keySequenceDisplay.classList.add("is-failing");
+      playFailBuzzSound();
+
+      window.setTimeout(() => {
+        keySequenceDisplay.classList.remove("is-failing");
+        isCompleting = false;
+        showFailureScreen();
+      }, 850);
+      failureFishCountDisplay.textContent = String(fishCaughtCount);
+    }
+
+    function selectGameMode(modeName) {
+      const mode = gameModes[modeName];
+      if (!mode) {
+        console.error(`Unknown game mode: ${modeName}`);
+        return;
+      }
+
+      selectedGameMode = modeName;
+      instructionsTitle.textContent = `How to play - ${mode.label}`;
+      instructionList.replaceChildren(...mode.instructions.map(instruction => {
+        const item = document.createElement("li");
+        item.textContent = instruction;
+        return item;
+      }));
+      startScreen.classList.remove("show-modes");
+      startScreen.classList.add("show-instructions");
+    }
+
+    function handleSequenceKey(key) {
+      if (isCompleting || isRevealing) return;
+
+      if (key !== keySequence[sequenceProgress]) {
+        failSequence();
+        return;
+      }
+
+      playCorrectKeySound();
+      sequenceProgress++;
+      updateSequenceProgress();
+      if (sequenceProgress === keySequence.length) {
+        completeKeySequence();
+      }
+    }
+
+    function startGame() {
+      stopBubbleSoundLoop();
+      clearStartFishMarks();
+      gameStarted = true;
+      isCompleting = false;
+      activeKeys.clear();
+      sKeyImage.classList.remove("is-pressed");
+      fKeyImage.classList.remove("is-pressed");
+      fishCaughtCount = 0;
+      updateFishSwimSpeed();
+      fishCaughtCountDisplay.textContent = "0";
+      failureFishCountDisplay.textContent = "0";
+      startScreen.classList.remove("is-failed");
+      startScreen.classList.remove("show-instructions");
+      startScreen.classList.remove("show-modes");
+      document.body.classList.remove("game-failed");
+      document.body.classList.add("game-started");
+      startScreen.classList.add("is-dismissed");
+      setTitleStartButton();
+      createKeySequence();
+    }
+
+    function returnToStartScreen() {
+      stopBubbleSoundLoop();
+      clearStartFishMarks();
+      gameStarted = false;
+      isCompleting = false;
+      isRevealing = true;
+      activeKeys.clear();
+      sKeyImage.classList.remove("is-pressed");
+      fKeyImage.classList.remove("is-pressed");
+      keySequence = [];
+      sequenceProgress = 0;
+      keySequenceDisplay.replaceChildren();
+      fishCaughtCount = 0;
+      updateFishSwimSpeed();
+      fishCaughtCountDisplay.textContent = "0";
+      failureFishCountDisplay.textContent = "0";
+      startScreen.classList.remove("is-failed", "is-dismissed", "show-modes", "show-instructions");
+      document.body.classList.remove("game-started", "game-failed");
+      setTitleStartButton();
+    }
+
+    
+    startButton.addEventListener("click", () => {
+      stopBubbleSoundLoop();
+      clearStartFishMarks();
+      if (gameStarted) return;
+      playFishCrowdCue();
+      if (startScreen.classList.contains("is-failed")) {
+        startGame();
+        return;
+      }
+      startScreen.classList.add("show-modes");
+    });
+
+    modeButtons.forEach(button => {
+      button.addEventListener("click", () => selectGameMode(button.dataset.mode));
+    });
+    continueButton.addEventListener("mouseenter", startBubbleSoundLoop);
+    continueButton.addEventListener("mouseleave", stopBubbleSoundLoop);
+    startButton.addEventListener("mouseenter", () => {
+      enableSequenceBubbleSound().then(playBubbleSound);
+    });
+    startButton.addEventListener("mouseleave", stopBubbleSoundLoop);
+    continueButton.addEventListener("click", startGame);
+    restartButton.addEventListener("click", returnToStartScreen);
+
+    fishImage.addEventListener("animationend", event => {
+      if (event.animationName === "swim-across" && gameStarted) {
+        failSequence();
+      }
+    });
+
+    window.addEventListener("keydown", event => {
+      if (!gameStarted) return;
+      const key = event.key.toLowerCase();
+      if (activeKeys.has(key)) return;
+      activeKeys.add(key);
+      if (key === "s") {
+        sKeyImage.classList.add("is-pressed");
+        handleSequenceKey(key);
+      } else if (key === "f") {
+        fKeyImage.classList.add("is-pressed");
+        handleSequenceKey(key);
+      }
+    });
+
+    function addCursorFish(event, force = false) {
+      const distance = Math.hypot(event.clientX - lastTrailX, event.clientY - lastTrailY);
+      if (hasTrailPoint && distance < 28 && !force) return;
+
+      const trailFish = document.createElement("span");
+      trailFish.className = "cursor-fish";
+      trailFish.setAttribute("aria-hidden", "true");
+      trailFish.style.left = `${event.clientX}px`;
+      trailFish.style.top = `${event.clientY}px`;
+      if (hasTrailPoint) {
+        const angle = Math.atan2(event.clientY - lastTrailY, event.clientX - lastTrailX) * 180 / Math.PI;
+        trailFish.style.setProperty("--angle", `${angle}deg`);
+      }
+      trailFish.addEventListener("animationend", () => trailFish.remove(), { once: true });
+      document.body.appendChild(trailFish);
+
+      lastTrailX = event.clientX;
+      lastTrailY = event.clientY;
+      hasTrailPoint = true;
+    }
+
+    function addStartFishMark(event) {
+      if (event.button !== 0 || startScreen.classList.contains("is-dismissed")) return;
+      if (event.target.closest("button")) return;
+
+      const mark = document.createElement("img");
+      mark.className = "start-fish-mark";
+      mark.src = "fishy.png";
+      mark.alt = "";
+      mark.setAttribute("aria-hidden", "true");
+      mark.style.left = `${event.clientX}px`;
+      mark.style.top = `${event.clientY}px`;
+      document.body.appendChild(mark);
+      startFishMarks.add(mark);
+    }
+
+    function clearStartFishMarks() {
+      startFishMarks.forEach(mark => mark.remove());
+      startFishMarks.clear();
+    }
+
+    window.addEventListener("pointermove", event => addCursorFish(event));
+    window.addEventListener("pointerdown", event => {
+      startThemeMusic();
+      addCursorFish(event, true);
+      addStartFishMark(event);
+    });
+    window.addEventListener("keydown", startThemeMusic);
+    startThemeMusic();
+
+    window.addEventListener("keyup", event => {
+      const key = event.key.toLowerCase();
+      activeKeys.delete(key);
+      if (key === "s") {
+        sKeyImage.classList.remove("is-pressed");
+      } else if (key === "f") {
+        fKeyImage.classList.remove("is-pressed");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      activeKeys.clear();
+      sKeyImage.classList.remove("is-pressed");
+      fKeyImage.classList.remove("is-pressed");
+    });
+  </script>
+</body>
+</html>

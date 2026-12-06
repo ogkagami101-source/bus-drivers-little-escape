@@ -1,0 +1,853 @@
+* {
+  box-sizing: border-box;
+}
+
+@font-face {
+  font-family: "Jinheeee";
+  src: url("to%20jinhee%20kim/Jinheeee-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  --game-accent: #15803d;
+  --text-color: #000;
+  --original-text-color: #D93627;
+  --game-cursor: url("images/bus-cursor.png") 48 23, auto;
+}
+
+html,
+body {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #d8d1bd;
+  color: var(--text-color);
+  font-family: "Jinheeee", sans-serif;
+  cursor: var(--game-cursor);
+}
+
+.artwork {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+}
+
+.artwork[hidden] {
+  display: none;
+}
+
+.artwork .background-artwork {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  object-fit: cover;
+  object-position: right bottom;
+}
+
+.artwork .background-artwork[src*="guildhall"] {
+  object-position: center;
+}
+
+.artwork .bus {
+  position: fixed;
+  z-index: 2;
+  bottom: 2vh;
+  left: 0;
+  width: min(32vw, 400px);
+  aspect-ratio: 614 / 280;
+  animation: bus-route 20s linear infinite;
+  pointer-events: none;
+}
+
+.artwork .bus-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.artwork .bus-wheel {
+  position: absolute;
+  bottom: -6.1%;
+  width: 16.875%;
+  height: auto;
+  object-fit: contain;
+  transform-origin: center;
+  animation: bus-wheel-roll 20s linear infinite;
+}
+
+.artwork .bus-wheel-left { left: 19.0625%; }
+.artwork .bus-wheel-right { left: 69.0625%; }
+
+.artwork .passenger {
+  position: fixed;
+  z-index: 1;
+  bottom: 7vh;
+  left: 33.333%;
+  width: auto;
+  height: min(21.168vh, 186.48px);
+  object-fit: contain;
+  transform: translateX(-50%);
+  filter: brightness(1.12);
+  opacity: 0;
+  animation: passenger-presence 20s linear infinite;
+  pointer-events: none;
+}
+
+.bus-mark-button {
+  position: fixed;
+  z-index: 4;
+  top: clamp(0.75rem, 2vw, 1.25rem);
+  right: clamp(0.75rem, 2vw, 1.25rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  width: clamp(3rem, 5vw, 4rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: var(--game-cursor);
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.bus-mark-button img,
+.route-scene-f-back img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.map-button-label {
+  color: #fff;
+  font: 600 calc(clamp(0.7rem, 1vw, 0.875rem) * 1.21)/1.1 "Jinheeee", sans-serif;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+.bus-mark-button:hover,
+.bus-mark-button:focus-visible {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.18));
+  transform: scale(1.08);
+}
+
+.bus-mark-button:focus-visible,
+.route-page-back:focus-visible {
+  outline: 2px solid var(--original-text-color);
+  outline-offset: 5px;
+}
+
+.route-page[hidden] {
+  display: none;
+}
+
+.route-page {
+  position: fixed;
+  z-index: 6;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 5rem 1rem 1rem;
+  background: #d8d1bd;
+  cursor: var(--game-cursor);
+}
+
+.route-game-page[hidden] {
+  display: none;
+}
+
+.route-game-page {
+  position: fixed;
+  z-index: 7;
+  inset: 0;
+}
+
+.route-game-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  border: 0;
+}
+
+.route-page-back {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  background: transparent;
+  color: var(--original-text-color);
+  font: 400 1rem "Jinheeee", sans-serif;
+  cursor: var(--game-cursor);
+}
+
+.route-map-frame {
+  width: min(88vw, 1100px);
+  max-height: 78svh;
+  aspect-ratio: 1.32;
+  border: 5px solid rgba(69, 65, 58, 0.86);
+  border-radius: 7px;
+  background: #e8e4d7;
+  box-shadow: 0 2px 6px rgba(34, 31, 26, 0.1);
+}
+
+.route-map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.route-map-lines {
+  fill: none;
+  stroke: #625e55;
+  stroke-dasharray: 2 20;
+  stroke-linecap: round;
+  stroke-width: 7;
+  opacity: 0.82;
+}
+
+.route-map-stations path {
+  fill: none;
+  stroke: #514d46;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 5;
+  opacity: 0.82;
+}
+
+.route-map-stations path + path {
+  stroke-width: 3;
+  opacity: 0.48;
+}
+
+#routeStationA {
+  cursor: var(--game-cursor);
+}
+
+#routeStationA:hover path,
+#routeStationA:focus-visible path {
+  stroke: var(--original-text-color);
+  opacity: 1;
+}
+
+#routeStationC {
+  cursor: var(--game-cursor);
+}
+
+#routeStationF {
+  cursor: var(--game-cursor);
+}
+
+#routeStationC:hover path,
+#routeStationC:focus-visible path {
+  stroke: var(--original-text-color);
+  opacity: 1;
+}
+
+#routeStationF:hover path,
+#routeStationF:focus-visible path {
+  stroke: var(--original-text-color);
+  opacity: 1;
+}
+
+.route-map-stations text {
+  fill: #38352f;
+  font: 400 38px "Jinheeee", sans-serif;
+  text-anchor: middle;
+}
+
+.route-scene-c[hidden] {
+  display: none;
+}
+
+.route-scene-c {
+  position: fixed;
+  z-index: 6;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #d8d1bd;
+  cursor: var(--game-cursor);
+}
+
+.route-scene-artwork {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.route-c-character {
+  position: absolute;
+  z-index: 1;
+  bottom: 26%;
+  left: 11%;
+  margin: 0;
+  width: auto;
+  height: min(28.224vh, 248.64px);
+  max-width: 36.96vw;
+  object-fit: contain;
+  filter: brightness(1.12);
+  pointer-events: none;
+}
+
+.scene-theme-toggle {
+  position: absolute;
+  z-index: 5;
+  top: clamp(1rem, 3vw, 2rem);
+  left: clamp(1rem, 3vw, 2rem);
+  display: grid;
+  place-items: center;
+  width: clamp(1.875rem, 4.25vw, 2.75rem);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: #829864;
+  color: #fff;
+  cursor: var(--game-cursor);
+  transition: transform 180ms ease, filter 180ms ease, color 180ms ease;
+}
+
+.scene-theme-toggle[aria-pressed="false"] {
+  color: #ffd75e;
+}
+
+.scene-theme-toggle svg {
+  display: block;
+  width: 58%;
+  height: 58%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 3.5;
+}
+
+.scene-theme-toggle .theme-sun-center {
+  fill: currentColor;
+  stroke: none;
+}
+
+.scene-theme-toggle:hover,
+.scene-theme-toggle:focus-visible {
+  filter: brightness(1.1);
+  transform: scale(1.06);
+}
+
+.scene-theme-toggle:focus-visible {
+  outline: 1.5px solid #fff;
+  outline-offset: 2px;
+}
+
+.route-c-map-button {
+  z-index: 5;
+}
+
+.route-scene-f[hidden] {
+  display: none;
+}
+
+.route-scene-f {
+  position: fixed;
+  z-index: 6;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #000;
+}
+
+.route-scene-f-image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+.route-scene-f-back {
+  position: absolute;
+  z-index: 2;
+  top: clamp(0.75rem, 2vw, 1.25rem);
+  right: clamp(0.75rem, 2vw, 1.25rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  width: clamp(3rem, 5vw, 4rem);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: var(--game-cursor);
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.route-scene-f-back:hover,
+.route-scene-f-back:focus-visible {
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.18));
+  transform: scale(1.08);
+}
+
+.route-scene-f-back:focus-visible {
+  outline: none;
+}
+
+.route-video-credits {
+  position: absolute;
+  z-index: 2;
+  inset: auto 1rem 0;
+  display: grid;
+  gap: 0.35em;
+  margin: 0;
+  color: #000;
+  text-align: center;
+  text-shadow: 0 1px 5px rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+  animation: route-credits-roll 36s linear infinite;
+}
+
+.route-video-credits p {
+  margin: 0;
+  font: 400 clamp(1.452rem, 3.63vw, 2.42rem) "Jinheeee", sans-serif;
+}
+
+.route-video-credits p + p {
+  font-size: clamp(1rem, 2.4vw, 1.6rem);
+  margin-top: 1em;
+}
+
+.route-media-status {
+  position: absolute;
+  z-index: 2;
+  inset: auto 1rem 4.5rem;
+  margin: 0;
+  color: #fff;
+  font: 400 1rem "Jinheeee", sans-serif;
+  text-align: center;
+  text-shadow: 0 2px 6px #000;
+}
+
+@keyframes route-credits-roll {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(calc(-100svh - 100%));
+  }
+}
+
+.cursor-trail-layer {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cursor-trail {
+  position: fixed;
+  display: block;
+  width: 16.8px;
+  height: 16.8px;
+  object-fit: contain;
+  opacity: 0.78;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: cursor-trail-fade 2.4s ease-out forwards;
+  will-change: opacity, transform;
+}
+
+.game-start,
+.exit-game {
+  background-color: transparent;
+  background-image: url("images/oil-pastel-button.svg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.oil-pastel-text {
+  background: none;
+  color: var(--text-color);
+  -webkit-text-fill-color: var(--text-color);
+  -webkit-text-stroke: 0.28px var(--text-color);
+}
+
+.exit-game .oil-pastel-text {
+  color: var(--original-text-color);
+  -webkit-text-fill-color: var(--original-text-color);
+  -webkit-text-stroke: 0.28px var(--original-text-color);
+}
+
+.original-text-color {
+  color: var(--original-text-color);
+}
+
+.game-start {
+  position: fixed;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  padding: 0.95rem 1.9rem;
+  border: none;
+  border-radius: 999px;
+  background-color: transparent;
+  color: var(--text-color);
+  box-shadow: none;
+  font: 400 1.1rem "Jinheeee", sans-serif;
+  cursor: var(--game-cursor);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(2.255);
+  animation: reveal-game-start 300ms ease 17.6s forwards;
+  transition: background-color 180ms ease, filter 180ms ease, transform 180ms ease;
+}
+
+.game-start:hover,
+.game-start:focus-visible {
+  background-color: transparent;
+  filter: brightness(1.1);
+  transform: translate(-50%, -50%) scale(2.475);
+}
+
+body.return-to-game-start .game-start {
+  animation: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.route-c-game-start[hidden] {
+  display: none;
+}
+
+.route-c-game-start {
+  animation: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.cleaning-scene[hidden] {
+  display: none;
+}
+
+.cleaning-scene {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.hand-camera {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.exit-game {
+  position: fixed;
+  z-index: 5;
+  top: clamp(0.75rem, 2vw, 1.25rem);
+  right: clamp(0.75rem, 2vw, 1.25rem);
+  display: flex;
+  width: clamp(3rem, 5vw, 4rem);
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: var(--game-cursor);
+}
+
+.exit-game img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+
+.exit-game .map-button-label {
+  color: #fff;
+  font: 600 calc(clamp(0.7rem, 1vw, 0.875rem) * 1.21)/1.1 "Jinheeee", sans-serif;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+}
+
+.menu-poster-lower-left,
+.menu-board,
+.frost-layer,
+.window-frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.menu-poster-lower-left {
+  inset: auto auto 8% 4%;
+  z-index: 0;
+  width: min(21vw, 240px);
+  max-height: 54vh;
+  height: auto;
+  object-fit: contain;
+  object-position: bottom;
+  transform: scale(0.8);
+  transform-origin: bottom left;
+  filter: drop-shadow(5px 8px 8px rgba(20, 24, 28, 0.5));
+}
+
+.menu-board {
+  inset: auto 2% 8% auto;
+  z-index: 0;
+  width: min(21vw, 240px);
+  height: auto;
+}
+
+.menu-board img {
+  display: block;
+  width: 100%;
+  max-height: 54vh;
+  height: auto;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(5px 8px 8px rgba(20, 24, 28, 0.5));
+}
+
+.frost-layer {
+  z-index: 1;
+}
+
+.window-frame {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.wipe-cursor {
+  position: absolute;
+  z-index: 3;
+  width: 102px;
+  height: 102px;
+  object-fit: contain;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.wipe-cursor-pointing {
+  transform: translate(-18.5%, 0);
+}
+
+.wipe-cursor[hidden] {
+  display: none;
+}
+
+.cleaning-hud {
+  position: absolute;
+  z-index: 4;
+  top: auto;
+  bottom: 2rem;
+  left: 50%;
+  width: min(92vw, 760px);
+  padding: 0.9rem 1.15rem;
+  border: 1px solid rgba(245, 197, 66, 0.72);
+  border-radius: 12px;
+  background: rgba(245, 234, 207, 0.82);
+  color: var(--text-color);
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.cleaning-status {
+  font: 400 clamp(0.95rem, 2.4vw, 1.2rem)/1.4 "Jinheeee", sans-serif;
+}
+
+.shared-sync-status {
+  margin: 0.35rem 0 0;
+  color: var(--text-color);
+  font: 400 0.82rem/1.35 "Jinheeee", sans-serif;
+}
+
+.shared-sync-status[hidden] {
+  display: none;
+}
+
+.cleaning-privacy {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0.5rem 0 0;
+  color: var(--text-color);
+  font: 400 0.9rem/1.35 "Jinheeee", sans-serif;
+}
+
+.cleaning-privacy .oil-pastel-text {
+  background: none;
+  color: var(--original-text-color);
+  -webkit-text-fill-color: currentColor;
+  -webkit-text-stroke: 0.28px var(--original-text-color);
+}
+
+@keyframes bus-route {
+  0% {
+    left: 0;
+    transform: translateX(-110%);
+  }
+
+  25%,
+  50% {
+    left: 33.333%;
+    transform: translateX(-50%);
+  }
+
+  100% {
+    left: 100%;
+    transform: translateX(110%);
+  }
+}
+
+@keyframes bus-wheel-roll {
+  0% { transform: rotate(0deg); }
+  25%, 50% { transform: rotate(720deg); }
+  100% { transform: rotate(2160deg); }
+}
+
+@keyframes passenger-presence {
+  0%,
+  29.9% {
+    opacity: 0;
+  }
+
+  30%,
+  85% {
+    opacity: 1;
+  }
+
+  88%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes reveal-game-start {
+  to {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
+
+@keyframes cursor-trail-fade {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.82);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .artwork .bus {
+    left: 33.333%;
+    transform: translateX(-50%);
+    animation: none;
+  }
+
+  .artwork .bus-wheel {
+    animation: none;
+  }
+
+  .artwork .passenger {
+    opacity: 1;
+    left: calc(33.333% - min(16vw, 200px));
+    transform: translateX(-80%);
+    animation: none;
+  }
+
+  .game-start {
+    animation-delay: 0s;
+  }
+
+  .route-video-credits {
+    animation: none;
+    bottom: 1rem;
+  }
+
+  .cursor-trail {
+    animation-duration: 1.2s;
+  }
+}
+
+@media (max-width: 600px) {
+  .bus-mark-button {
+    width: 3.8115rem;
+  }
+
+  .route-page {
+    padding: 4.5rem 0.5rem 0.5rem;
+  }
+
+  .route-map-frame {
+    width: 96vw;
+    max-height: 72svh;
+    aspect-ratio: 1.05;
+  }
+
+  .route-map-lines {
+    stroke-width: 10;
+    stroke-dasharray: 2 24;
+  }
+
+  .route-map-stations path {
+    stroke-width: 7;
+  }
+
+  .route-map-stations path + path {
+    stroke-width: 4;
+  }
+
+  .cleaning-hud {
+    top: auto;
+    bottom: 1.5rem;
+    padding: 0.7rem 0.85rem;
+  }
+
+  .cleaning-privacy {
+    font-size: 0.7rem;
+  }
+}
