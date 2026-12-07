@@ -41,7 +41,7 @@ const MAX_CURSOR_TRAILS = 180;
 const HAND_LOSS_GRACE_MS = 100;
 const CAMERA_PERMISSION_STATUS = "Connecting to the camera. Please allow access.";
 const ROUTE_C_GAME_START_DELAY = 3000;
-const FISH_GAME_URL = "to%20jinhee%20kim/index%20(2).html?v=5";
+const FISH_GAME_URL = "to%20jinhee%20kim/fish-game.html?v=5";
 const BUS_WORD_GAME_URL = "to%20jinhee%20kim/bus-game.html?v=5";
 const ROUTE_SCENE_F_FRAMES = [
   "images/bus-window-frame-1.jpg",

@@ -11,7 +11,7 @@ games without leaving the page.
 The original experience remains available in [`bus-world.html`](./bus-world.html),
 and the standalone games can also be opened directly:
 
-- [FiSh Game](./to%20jinhee%20kim/index%20(2).html)
+- [FiSh Game](./to%20jinhee%20kim/fish-game.html)
 - [I Spy on the Bus](./to%20jinhee%20kim/bus-game.html)
 - [Berry Shake](./new-game.html)
 - [Bus-window animation (route stop F)](./bus-world.html#route-f)

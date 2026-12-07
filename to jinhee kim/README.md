@@ -2,8 +2,8 @@
 
 This folder contains two browser games and a shared game selector:
 
-- Open [`index.html`](./index.html) to launch either game and switch between them.
-- The FiSh Game can also be opened directly from [`index (2).html`](./index%20(2).html).
+- Open [`game-selector.html`](./game-selector.html) to launch either game and switch between them.
+- The FiSh Game can also be opened directly from [`fish-game.html`](./fish-game.html).
 - The Bus Game can also be opened directly from [`bus-game.html`](./bus-game.html).
 
 Each game has an Exit button that returns to the game selector. While a game is
@@ -12,7 +12,7 @@ the other game.
 
 ## Run locally
 
-Open `index.html` in a browser, or open this repository folder in VS Code and
+Open `game-selector.html` in a browser, or open this repository folder in VS Code and
 use a local web server extension.
 
 ## Publish with GitHub Pages
