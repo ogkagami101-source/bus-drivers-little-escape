@@ -21,3 +21,23 @@ games locally on Windows, double-click [`start-local-server.bat`](./start-local-
 leave its window open, then visit <http://localhost:8000/>. Choose **Allow**
 when the browser asks for camera access. To stop the local server, close its
 window or press Ctrl+C. When hosted online, use HTTPS (for example, GitHub Pages).
+
+## Publish with GitHub Pages
+
+The site is static and needs no build step. To publish it:
+
+1. Push this repository to GitHub with the `main` branch.
+2. In the repository, open **Settings → Pages** and set **Build and
+   deployment → Source** to **GitHub Actions**.
+3. Open **Actions** and wait for **Deploy static games to GitHub Pages** to
+   finish. Future pushes to `main` publish automatically; you can also run the
+   workflow manually from **Actions**.
+4. Open the Pages URL shown in the workflow run. For a project repository, it
+   is usually `https://<owner>.github.io/<repository>/`.
+
+The root `index.html` is the game map and entry point. Its links and game assets
+use relative paths, so the games work from a project-site URL as well as a
+custom domain. Camera-based games require HTTPS and browser camera permission;
+GitHub Pages provides HTTPS. Keep the existing repository file and folder
+names (including spaces and capitalization) unchanged when uploading, as the
+published site uses case-sensitive paths.
